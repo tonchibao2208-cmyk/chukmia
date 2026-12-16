@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121212">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TonGia Thợ">
+<title>TonGia Thợ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ef;--card:#fff;--ink:#141414;--mut:#6b6762;--line:#e6e1da;--red:#e5243b;--pu:#8a3ffc;--bl:#2f6bff;--pk:#ff4f9a;--grn:#1f8a4c;--soft:#f2ecff;--grad:linear-gradient(135deg,#ff3d5a,#c13fd8 50%,#2f6bff)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c0c;--card:#181818;--ink:#f1f1f1;--mut:#9a958f;--line:#2a2a2a;--soft:#241a35;--grn:#3ccf7d}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;transition:transform .15s,background-color .2s}
+button:active,a.btn:active{transform:scale(.95)}
+input,select,textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+:focus-visible{outline:2px solid var(--pu);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,#121212 50%,#2a1030 80%,#101a3a);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;display:flex;align-items:center;gap:10px}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--grad)}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-weight:800}
+.top h1{margin:0;font-size:18px;flex:1;line-height:1.2}
+.top h1 small{display:block;font-size:12.5px;font-weight:500;color:#bbb}
+.ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:inherit;font-size:20px}
+.ib:hover{background:#ffffff18}
+main{max-width:760px;margin:0 auto;padding:14px 16px}
+.view{animation:vin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.stat b{display:block;font-size:20px;font-weight:800;line-height:1.2;white-space:nowrap}
+.stat span{font-size:12.5px;color:var(--mut)}
+.stat.hot{background:var(--grad);color:#fff;border:0}.stat.hot span{color:#ffffffcc}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:13px;background:var(--grad);color:#fff;font-weight:700;text-decoration:none}
+.btn.gh{background:var(--soft);color:var(--ink)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.red{background:var(--red)}
+.btn.grn{background:var(--grn)}
+.btn[disabled]{opacity:.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns.full>*{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:38px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--bl);border-color:var(--bl);color:#fff}
+.search{margin-bottom:12px}
+.empty{color:var(--mut);font-size:15px;padding:8px 2px}
+.o{display:block;width:100%;text-align:left;position:relative;animation:pop .45s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}}
+.o .h{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.o .h b{font-size:15px;color:var(--pu)}
+.o .nm{font-weight:700;font-size:17px;margin-top:4px}
+.o .sub{color:var(--mut);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.o .ft{display:flex;gap:10px;justify-content:space-between;margin-top:8px;font-size:14px}
+.o.new::before{content:'';position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--pk)}
+.pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--soft)}
+.p-moi{background:var(--pk);color:#fff}.p-giao{background:#ffe7c2;color:#7a4b00}.p-bg{background:#dfe8ff;color:#1d47b8}
+.p-tt{background:#d9f5e4;color:#11663a}.p-lam{background:var(--pu);color:#fff}.p-xong{background:var(--grn);color:#fff}.p-huy{background:var(--line);color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#121212;display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav div{display:flex;width:100%;max-width:760px}
+nav button{flex:1;color:#999;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:56px;justify-content:center;border-radius:12px;position:relative}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--pk)}
+nav button.on svg{animation:nb .4s}
+@keyframes nb{40%{transform:translateY(-5px) scale(1.15)}}
+nav i{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--pk);color:#fff;font-size:11px;font-style:normal;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.sheet{position:fixed;inset:0;z-index:20;display:none}
+.sheet.on{display:block}
+.sheet .bg{position:absolute;inset:0;background:#0008}
+.pan{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.pan h3{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px}
+.pan h3 span{flex:1}
+.pan .ib{color:var(--ink)}
+.f{display:block;margin-bottom:10px}
+.f>span{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:15px}
+.kv span{color:var(--mut)}
+.kv b{font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.sec{font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 6px;text-transform:none}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ln:first-child{border-top:0}
+.ln .nm{font-weight:600;font-size:15px}
+.ln small{color:var(--mut);font-size:12.5px;display:block}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:34px;height:34px;border-radius:10px;background:var(--soft);font-weight:800}
+.qty input{width:52px;min-height:34px;text-align:center;padding:0 4px}
+.pin-in{width:100%;max-width:280px;font-size:30px;letter-spacing:12px;text-align:center;font-weight:800}
+.tot{background:var(--grad);color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px;margin:12px 0}
+pre.msg{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#121212;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;font-size:14px;max-width:90vw;display:none}
+.toast.on{display:block;animation:pop .25s}
+.login{padding:48px 24px 80px;display:flex;justify-content:center;text-align:center;background:linear-gradient(160deg,#121212,#1c1030 60%,#0f1a3d);color:#fff;border-radius:0 0 28px 28px}
+.login .logo{width:72px;height:72px;font-size:34px;border-radius:22px;margin:0 auto 14px}
+.login h2{margin:0 0 4px;font-size:26px}
+.login p{color:#bbb;margin:0 0 18px}
+.login input{background:#ffffff12;border-color:#ffffff30;color:#fff;margin:0 auto 12px;display:block}
+.login .err{color:#ff8fb8;min-height:24px;font-weight:600}
+.tg{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.tg input{width:22px;min-height:22px}
+.pinbig{font:800 26px/1 monospace;letter-spacing:4px;color:var(--pu)}
+</style>
+</head>
+<body>
+<div id="app"><div style="padding:40px 20px;text-align:center;color:#ff8fb8;font:600 16px sans-serif">Đang mở app…</div></div>
+<script>
+window.__loi=function(t){try{var d=document.getElementById('loi');if(!d){d=document.createElement('pre');d.id='loi';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#c4162a;color:#fff;padding:12px;border-radius:12px;white-space:pre-wrap;font:13px/1.4 monospace;max-height:60vh;overflow:auto';(document.body||document.documentElement).appendChild(d)}d.textContent+='LỖI: '+t+'\n'}catch(e){}};
+window.onerror=function(m,s,l,c,e){window.__loi(m+' (dòng '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,300):''));};
+window.addEventListener('unhandledrejection',function(e){window.__loi('promise: '+((e.reason&&e.reason.message)||e.reason));});
+</script>
+
+<div class="sheet" id="sheet"><div class="bg" data-close></div><div class="pan" id="pan"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){'use strict';
+const ST={moi:'Chờ liên hệ',giao:'Đã giao thợ',bg:'Đã báo giá',tt:'Đã thanh toán',lam:'Đang làm',xong:'Hoàn thành',huy:'Đã huỷ'};
+const PCLS={'Chờ liên hệ':'p-moi','Đã giao thợ':'p-giao','Đã báo giá':'p-bg','Đã thanh toán':'p-tt','Đang làm':'p-lam','Hoàn thành':'p-xong','Đã huỷ':'p-huy'};
+const DOING=[ST.giao,ST.bg,ST.tt,ST.lam],DONE=[ST.xong,ST.huy];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd=n=>Math.round(+n||0).toLocaleString('vi-VN')+'đ';
+const k2d=v=>Math.round((parseFloat(String(v).replace(',','.'))||0)*1000);
+const d2k=n=>n?String(Math.round(n/100)/10):'';
+let PIN='',W=null,ORD=[],PR=[],THO=[],WEB='',URL='',tab='moi',q='',seen=null,busy=false,actx=null;
+try{PIN=localStorage.getItem('tgPin')||''}catch(e){}
+const API='https://script.google.com/macros/s/AKfycbzKoLhI0gffhjHVMRIYxhfWjAAKNUKe4lxh2FRXbJggER3MAv7l29sZ1MjGzTR4ACezXw/exec';
+function call(act,data){const ctl=window.AbortController?new AbortController():null,tm=setTimeout(()=>{ctl&&ctl.abort()},30000);
+ return fetch(API,{method:'POST',body:JSON.stringify({type:'app',pin:PIN,act,data:data||{}}),signal:ctl&&ctl.signal}).then(r=>r.text()).then(t=>{clearTimeout(tm);let r;try{r=JSON.parse(t)}catch(e){throw new Error('Máy chủ trả lời lạ, có thể chưa thêm dòng app vào Mã.gs')}
+ if(r&&r.err==='pin'){logout('Mã không đúng hoặc đã bị khoá');throw new Error('pin')}if(!r||r.ok===false)throw new Error((r&&r.err)||'Máy chủ chưa nhận lệnh app (kiểm tra dòng app trong Mã.gs và triển khai lại)');return r},e=>{clearTimeout(tm);throw new Error(e&&e.name==='AbortError'?'Mạng chậm quá, thử lại':'Không kết nối được máy chủ, kiểm tra mạng')})}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)}
+function openSh(h){$('#pan').oninput=null;$('#pan').innerHTML=h;$('#sheet').classList.add('on');document.body.style.overflow='hidden'}
+function closeSh(){$('#sheet').classList.remove('on');document.body.style.overflow=''}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSh()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSh()});
+const hd=t=>`<h3><span>${t}</span><button class="ib" type="button" data-close aria-label="Đóng">✕</button></h3>`;
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Đã copy')}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Đã copy')}catch(x){toast('Giữ vào chữ để copy tay')}a.remove()}}
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=988;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*.3;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.26)}}catch(e){}try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}},{once:true});
+
+/* ---------- đăng nhập ---------- */
+function loginView(msg){$('#app').innerHTML=`<div class="login"><form id="lf" style="width:100%;max-width:340px"><div class="logo">T</div><h2>TonGia Thợ</h2><p>Nhập mã 6 số</p><input class="pin-in" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}" aria-label="Mã 6 số"><label class="tg" style="justify-content:center;color:#bbb;margin-bottom:12px"><input type="checkbox" id="rem" checked> Nhớ mã trên máy này</label><button class="btn" style="width:100%" id="lb">Vào</button><div class="err" id="le">${esc(msg||'')}</div></form></div>`;
+ const i=$('#pin');i.focus();$('#lf').onsubmit=async e=>{e.preventDefault();PIN=i.value.trim();$('#lb').disabled=true;$('#le').textContent='Đang vào…';
+ const rem=$('#rem').checked;try{await load();if(rem){try{localStorage.setItem('tgPin',PIN)}catch(x){}}}catch(x){if(x.message!=='pin'&&$('#le')){$('#le').textContent=x.message||'Lỗi mạng, thử lại';$('#lb').disabled=false}}}}
+function logout(msg){PIN='';W=null;try{localStorage.removeItem('tgPin')}catch(e){}closeSh();loginView(msg)}
+
+/* ---------- tải dữ liệu ---------- */
+async function load(silent){if(busy)return;busy=true;try{const r=await call('load');W=r.who;PR=r.prices||[];THO=r.thos||[];WEB=r.web||'';URL=r.url||'';
+ const fresh=r.orders.filter(o=>o.st===ST.moi||(!W.chu&&o.st===ST.giao)).map(o=>o.code);
+ if(seen&&fresh.some(c=>!seen.has(c))){beep();toast(W.chu?'🔔 Có đơn mới!':'🔔 Bạn được giao đơn mới!')}
+ seen=new Set(fresh);ORD=r.orders;if(!$('#main'))shell();render()}finally{busy=false}}
+setInterval(()=>{if(W&&!document.hidden&&!$('#sheet').classList.contains('on'))load(true).catch(()=>{})},45000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W)load(true).catch(()=>{})});
+
+const ICO={moi:'<path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/>',lam:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',xong:'<path d="M4 12l5 5L20 6"/>',tho:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'};
+function tabs(){return W.chu?[['moi','Đơn mới'],['lam','Đang làm'],['xong','Xong'],['tho','Thợ']]:[['lam','Việc của tôi'],['xong','Đã xong']]}
+function shell(){if(!W.chu&&tab==='moi')tab='lam';$('#app').innerHTML=`<header class="top"><div class="logo">T</div><h1>TonGia Thợ<small>${esc(W.ten)}${W.chu?' · Chủ':''}</small></h1><button class="ib" id="rf" aria-label="Tải lại">↻</button><button class="ib" id="mn" aria-label="Thêm">⋯</button></header><main id="main"></main><nav><div id="nav"></div></nav>`;
+ $('#rf').onclick=()=>{toast('Đang tải lại…');load().catch(e=>toast(e.message))};$('#mn').onclick=menu;
+ $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render();scrollTo(0,0)}}}
+function count(t){return ORD.filter(o=>t==='moi'?o.st===ST.moi:t==='lam'?(W.chu?DOING.includes(o.st):!DONE.includes(o.st)):DONE.includes(o.st)).length}
+function render(){$('#nav').innerHTML=tabs().map(([k,l])=>{const n=k==='moi'?count('moi'):(!W.chu&&k==='lam'?ORD.filter(o=>o.st===ST.giao).length:0);return `<button data-t="${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>${l}${n?`<i>${n}</i>`:''}</button>`}).join('');
+ const m=$('#main');m.classList.remove('view');void m.offsetWidth;m.classList.add('view');
+ if(tab==='tho'){m.innerHTML=thoView();return}
+ const mo=new Date(),key=('0'+(mo.getMonth()+1)).slice(-2)+'/'+mo.getFullYear(),thu=ORD.filter(o=>o.paid&&String(o.pAt).includes(key)).reduce((s,o)=>s+o.paid,0);
+ let L=ORD.filter(o=>tab==='moi'?o.st===ST.moi:tab==='lam'?(W.chu?DOING.includes(o.st):!DONE.includes(o.st)):DONE.includes(o.st));
+ if(q){const s=q.toLowerCase();L=L.filter(o=>[o.code,o.name,o.phone,o.items,o.addr,o.note,o.kh].join(' ').toLowerCase().includes(s))}
+ m.innerHTML=`<div class="stats">${W.chu?`<div class="stat ${count('moi')?'hot':''}"><b>${count('moi')}</b><span>Đơn mới</span></div><div class="stat"><b>${count('lam')}</b><span>Đang làm</span></div>`:`<div class="stat ${count('lam')?'hot':''}"><b>${count('lam')}</b><span>Việc đang có</span></div><div class="stat"><b>${count('xong')}</b><span>Đã xong</span></div>`}<div class="stat"><b>${vnd(thu).replace('.000đ','k')}</b><span>Đã thu tháng ${mo.getMonth()+1}</span></div></div>
+ <input class="search" id="q" type="search" placeholder="Tìm tên, số điện thoại, mã đơn, địa chỉ…" value="${esc(q)}">
+ <div id="list">${L.map((o,i)=>card(o,i)).join('')||`<div class="card empty">${tab==='moi'?'Chưa có đơn mới. Có đơn là lịch điện thoại báo liền.':'Không có đơn nào.'}</div>`}</div>`;
+ const qi=$('#q');qi.oninput=()=>{q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{render();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)}}
+function where(o){if(o.addr)return o.addr;const m=String(o.note).match(/Địa chỉ: ([^|]+)/);return m?m[1].trim():''}
+function mapUrl(o){if(o.lat!=null&&o.lng!=null)return `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;const m=String(o.gmap||o.note).match(/maps\?q=(-?[\d.]+),(-?[\d.]+)/);if(m)return `https://www.google.com/maps/dir/?api=1&destination=${m[1]},${m[2]}`;const a=where(o);return a?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a):''}
+const tname=ma=>{const t=THO.find(x=>x.ma===ma);return t?t.ten:ma};
+function card(o,i){return `<button class="card o ${o.st===ST.moi?'new':''}" data-o="${esc(o.code)}" style="animation-delay:${Math.min(i,8)*.04}s"><div class="h"><b>${esc(o.code)}</b><span class="pill ${PCLS[o.st]||''}">${esc(o.st)}</span></div><div class="nm">${esc(o.name)} <span style="font-weight:500;color:var(--mut);font-size:14px">· ${esc(o.pkg)}</span></div><div class="sub">${esc(o.items||o.note)}</div>${where(o)?`<div class="sub">📍 ${esc(where(o))}</div>`:''}<div class="ft"><span>${esc(o.hen?'⏰ '+o.hen:o.time)}${W.chu&&o.tho?' · '+esc(tname(o.tho)):''}</span><b>${o.paid?'Đã thu '+vnd(o.paid):o.quote?'Báo '+vnd(o.quote):''}</b></div></button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)detail(b.dataset.o)});
+
+/* ---------- chi tiết đơn ---------- */
+const findO=c=>ORD.find(o=>o.code===c);
+function put(o){const i=ORD.findIndex(x=>x.code===o.code);if(i>=0)ORD[i]=o;render()}
+function detail(code){const o=findO(code);if(!o)return;const mu=mapUrl(o),ph=o.phone,can=!DONE.includes(o.st);
+ const lienhe=`<div class="btns full" style="margin-bottom:12px">${ph?`<a class="btn" href="tel:${esc(ph)}">📞 Gọi</a><a class="btn gh" href="https://zalo.me/${esc(ph)}" target="_blank" rel="noopener">Zalo</a>`:''}${mu?`<a class="btn gh" href="${esc(mu)}" target="_blank" rel="noopener">🧭 Chỉ đường</a>`:''}</div>`;
+ const info=`<div class="card kv"><span>Khách</span><b>${esc(o.name)} · ${esc(o.kh)}</b><span>SĐT</span><b>${esc(ph)}</b><span>Gói</span><b>${esc(o.pkg)}</b><span>Việc</span><b>${esc(o.items||'Chưa chọn')}</b>${where(o)?`<span>Địa chỉ</span><b>${esc(where(o))}</b>`:''}${o.km!=null?`<span>Quãng đường</span><b>~${esc(o.km)} km · đi lại ${o.travel?vnd(o.travel):'miễn phí'}</b>`:''}${o.note?`<span>Khách ghi</span><b>${esc(o.note.split(' | ')[0])}</b>`:''}<span>Đặt lúc</span><b>${esc(o.time)}</b>${o.hen?`<span>Hẹn làm</span><b>${esc(o.hen)}</b>`:''}${W.chu?`<span>Thợ</span><b>${o.tho?esc(tname(o.tho)):'Chưa giao'}</b>`:''}</div>`;
+ const bg=o.detail?`<div class="sec">Báo giá ${o.qAt?'· '+esc(o.qAt):''}</div><pre class="msg">${esc(o.detail)}</pre><div class="btns" style="margin-bottom:10px"><button class="btn sm gh" data-x="cpq" data-c="${esc(o.code)}">Copy tin gửi khách</button></div>`:'';
+ const tien=o.paid?`<div class="card" style="border-color:var(--grn)"><b style="color:var(--grn)">✓ Đã thu ${vnd(o.paid)}</b> <span style="color:var(--mut);font-size:14px">${esc(o.pAt)}</span></div>`:'';
+ const act=can?`<div class="sec">Làm tiếp</div><div class="btns full">${W.chu?`<button class="btn ${o.tho?'gh':''}" data-x="giao" data-c="${esc(o.code)}">${o.tho?'Đổi thợ':'Giao thợ'}</button>`:''}<button class="btn gh" data-x="hen" data-c="${esc(o.code)}">⏰ Hẹn giờ</button><button class="btn ${o.quote?'gh':''}" data-x="bao" data-c="${esc(o.code)}">${o.quote?'Báo giá lại':'Báo giá'}</button></div>
+ <div class="btns full" style="margin-top:8px">${!o.paid?`<button class="btn grn" data-x="thu" data-c="${esc(o.code)}">💵 Đã nhận tiền</button>`:''}${o.st!==ST.lam?`<button class="btn gh" data-x="st" data-v="${ST.lam}" data-c="${esc(o.code)}">Đang làm</button>`:''}<button class="btn gh" data-x="st" data-v="${ST.xong}" data-c="${esc(o.code)}">✅ Xong</button></div>`:(W.chu?`<div class="btns"><button class="btn sm gh" data-x="st" data-v="${ST.giao}" data-c="${esc(o.code)}">Mở lại đơn</button></div>`:'');
+ openSh(`${hd(`${esc(o.code)} <span class="pill ${PCLS[o.st]||''}" style="font-size:12px;vertical-align:middle">${esc(o.st)}</span>`)}${lienhe}${info}${tien}${bg}${act}
+ <div class="sec">Ghi chú nội bộ (khách không thấy)</div><textarea id="inote" rows="2" placeholder="vd: khách hẹn chiều, cần mang thang">${esc(o.inote)}</textarea><div class="btns" style="margin-top:8px"><button class="btn sm gh" data-x="note" data-c="${esc(o.code)}">Lưu ghi chú</button>${W.chu&&can?`<span style="flex:1"></span><button class="btn sm gh" data-x="huy" data-c="${esc(o.code)}" style="color:var(--red)">Huỷ đơn</button>`:''}</div>`)}
+async function run(btn,p){const t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Đang lưu…'}try{const r=await p;if(r.order)put(r.order);return r}catch(e){if(e.message!=='pin')toast(e.message||'Lỗi, thử lại');throw e}finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=t}}}
+const dtl=s=>{const m=String(s||'').match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/);return m?`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`:''};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,c=b.dataset.c,o=findO(c);
+ if(x==='giao'){openSh(`${hd('Giao đơn '+esc(c))}<div class="sec">Chọn thợ</div><div class="chips" id="gt">${THO.filter(t=>t.on).map(t=>`<button class="chip ${o.tho===t.ma?'on':''}" data-t="${esc(t.ma)}">${esc(t.ten)}</button>`).join('')||'<div class="empty">Chưa có thợ. Vào tab Thợ để tạo mã.</div>'}<button class="chip ${!o.tho?'on':''}" data-t="">Chưa giao</button></div><label class="f" style="margin-top:12px"><span>Hẹn làm lúc (không bắt buộc)</span><input type="datetime-local" id="gh" value="${dtl(o.hen)}"></label><p class="empty" style="margin:0 0 10px">Giao xong, lịch Google của thợ sẽ báo (nếu thợ có Gmail).</p><button class="btn" style="width:100%" id="gok">Giao đơn</button>`);
+  let pick=o.tho||'';$('#gt').onclick=ev=>{const t=ev.target.closest('[data-t]');if(!t)return;pick=t.dataset.t;document.querySelectorAll('#gt .chip').forEach(z=>z.classList.toggle('on',z===t))};
+  $('#gok').onclick=async ev=>{try{await run(ev.currentTarget,call('assign',{code:c,tho:pick,hen:$('#gh').value}));toast(pick?'Đã giao cho '+tname(pick):'Đã bỏ giao');detail(c)}catch(er){}};return}
+ if(x==='hen'){openSh(`${hd('Hẹn giờ làm '+esc(c))}<label class="f"><span>Ngày giờ hẹn với khách</span><input type="datetime-local" id="hh" value="${dtl(o.hen)}"></label><button class="btn" style="width:100%" id="hok">Lưu giờ hẹn</button>`);
+  $('#hok').onclick=async ev=>{try{await run(ev.currentTarget,call('hen',{code:c,hen:$('#hh').value}));toast('Đã lưu giờ hẹn');detail(c)}catch(er){}};return}
+ if(x==='bao'){quoteView(c);return}
+ if(x==='thu'){openSh(`${hd('Đã nhận tiền '+esc(c))}<label class="f"><span>Số tiền đã nhận (nghìn đồng, gõ 350 = 350.000đ)</span><input id="tm" inputmode="decimal" value="${esc(d2k(o.quote))}" style="font-size:26px;font-weight:800"></label><div class="empty" id="tmv" style="margin-top:-6px"></div><button class="btn grn" style="width:100%" id="tok">Xác nhận đã nhận</button>`);
+  const i=$('#tm'),sv=()=>$('#tmv').textContent='= '+vnd(k2d(i.value));i.oninput=sv;sv();
+  $('#tok').onclick=async ev=>{const a=k2d(i.value);if(!a)return toast('Nhập số tiền');try{await run(ev.currentTarget,call('paid',{code:c,amount:a}));toast('Đã ghi nhận '+vnd(a));detail(c)}catch(er){}};return}
+ if(x==='st'){try{await run(b,call('status',{code:c,st:b.dataset.v}));toast(b.dataset.v===ST.xong?'Xong việc, giỏi!':'Đã cập nhật');detail(c)}catch(er){}return}
+ if(x==='huy'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Bấm lần nữa để huỷ';return}try{await run(b,call('status',{code:c,st:ST.huy}));toast('Đã huỷ đơn');closeSh()}catch(er){}return}
+ if(x==='note'){try{await run(b,call('note',{code:c,note:$('#inote').value}));toast('Đã lưu ghi chú')}catch(er){}return}
+ if(x==='cpq'){copy(msgFor(o,o.detail));return}
+});
+function msgFor(o,detailText){return ['[TonGia Services] Báo giá đơn '+o.code,'Khách: '+o.name,detailText,'','Anh/chị đồng ý thì thanh toán trước, TonGia bắt đầu làm ngay.','Tra cứu đơn: '+WEB+' (nhập mã '+o.code+' và số điện thoại).','Hotline/Zalo: 0333 253 342'].join('\n')}
+
+/* ---------- báo giá ---------- */
+let QB=null;
+function quoteView(code){const o=findO(code);QB={code,lines:[],extra:[],vattu:'',dilai:d2k(o.travel),pct:0,ghichu:'',f:''};if(/Combo chủ trọ A(10|15|30)/.test(o.items))QB.pct=+RegExp.$1;drawQ()}
+function qTotal(){const cong=QB.lines.reduce((s,l)=>s+Math.round((+l.q||0)*k2d(l.p)),0)+QB.extra.reduce((s,l)=>s+k2d(l.a),0),giam=Math.round(cong*QB.pct/100);return{cong,giam,total:cong-giam+k2d(QB.vattu)+k2d(QB.dilai)}}
+function drawQ(){const o=findO(QB.code),groups=[...new Set(PR.map(p=>p.g))],t=qTotal(),fl=QB.f.toLowerCase();
+ openSh(`${hd('Báo giá '+esc(QB.code))}<div class="empty" style="margin-top:-6px">${esc(o.name)} · ${esc(o.items||o.pkg)}</div>
+ <div class="sec">Chọn dịch vụ (bấm để thêm)</div><input id="qf" type="search" placeholder="Tìm dịch vụ…" value="${esc(QB.f)}" style="margin-bottom:8px">
+ ${groups.map(g=>{const L=PR.filter(p=>p.g===g&&(!fl||p.n.toLowerCase().includes(fl)));return L.length?`<div class="sec" style="margin-top:8px">${esc(g)}</div><div class="chips">${L.map(p=>`<button class="chip" data-pa="${esc(PR.indexOf(p))}">+ ${esc(p.n)}</button>`).join('')}</div>`:''}).join('')}
+ <div class="sec">Các mục báo giá (giá gõ theo nghìn, 87 = 87.000đ)</div><div class="card" id="ql">${QB.lines.map((l,i)=>`<div class="ln"><div><div class="nm">${esc(l.n)}</div><small>${l.lo?`Giá web ${vnd(l.lo)}${l.hi&&l.hi!==l.lo?' – '+vnd(l.hi):''}`:'Thoả thuận'}${l.u?' / '+esc(l.u):''}${l.note?' · '+esc(l.note):''}</small></div><button class="ib" data-pd="${i}" aria-label="Bỏ mục" style="color:var(--mut)">✕</button><div class="qty"><button data-pm="${i}" aria-label="Bớt">−</button><input data-qq="${i}" inputmode="decimal" value="${esc(l.q)}" aria-label="Số lượng"><button data-pp="${i}" aria-label="Thêm">+</button></div><input data-qp="${i}" inputmode="decimal" value="${esc(l.p)}" placeholder="giá" style="width:96px;min-height:38px;text-align:right" aria-label="Đơn giá, nghìn đồng"></div>`).join('')||'<div class="empty">Chưa chọn dịch vụ nào.</div>'}</div>
+ <div class="sec">Phát sinh (việc ngoài bảng giá)</div><div id="qe">${QB.extra.map((l,i)=>`<div class="two" style="grid-template-columns:minmax(0,1fr) 96px 40px;margin-bottom:8px"><input data-en="${i}" value="${esc(l.n)}" placeholder="vd: Thay thêm đoạn ống 1m"><input data-ea="${i}" inputmode="decimal" value="${esc(l.a)}" placeholder="nghìn" style="text-align:right"><button class="ib" data-ed="${i}" aria-label="Bỏ dòng" style="color:var(--mut)">✕</button></div>`).join('')}</div><button class="btn sm gh" id="qadd">+ Thêm dòng phát sinh</button>
+ <div class="two" style="margin-top:14px"><label class="f"><span>Vật tư (nghìn)</span><input id="qv" inputmode="decimal" value="${esc(QB.vattu)}" placeholder="0"></label><label class="f"><span>Phí đi lại (nghìn)</span><input id="qd" inputmode="decimal" value="${esc(QB.dilai)}" placeholder="0"></label></div>
+ <div class="sec" style="margin-top:4px">Giảm combo chủ trọ (trừ trên tiền công)</div><div class="chips" id="qc">${[0,10,15,30].map(p=>`<button class="chip ${QB.pct===p?'on':''}" data-pc="${p}">${p?'A'+p:'Không giảm'}</button>`).join('')}</div>
+ <label class="f" style="margin-top:12px"><span>Ghi chú cho khách (không bắt buộc)</span><input id="qn" value="${esc(QB.ghichu)}" placeholder="vd: bảo hành 1 tháng"></label>
+ <div class="tot"><span>Tổng</span><span id="qt">${vnd(t.total)}</span></div><div class="empty" id="qs" style="margin-top:-6px">Tiền công ${vnd(t.cong)}${t.giam?' · giảm '+vnd(t.giam):''}</div>
+ <button class="btn" style="width:100%;margin-top:8px" id="qok">Gửi báo giá</button>`);
+ const fi=$('#qf');fi.oninput=()=>{QB.f=fi.value;clearTimeout(fi._t);fi._t=setTimeout(()=>{const y=$('#pan').scrollTop;drawQ();$('#pan').scrollTop=y;const n=$('#qf');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
+ const sync=()=>{const t=qTotal();$('#qt').textContent=vnd(t.total);$('#qs').textContent='Tiền công '+vnd(t.cong)+(t.giam?' · giảm '+vnd(t.giam):'')};
+ $('#pan').oninput=e=>{const d=e.target.dataset;if(d.qq!=null)QB.lines[d.qq].q=e.target.value;else if(d.qp!=null)QB.lines[d.qp].p=e.target.value;else if(d.en!=null)QB.extra[d.en].n=e.target.value;else if(d.ea!=null)QB.extra[d.ea].a=e.target.value;else if(e.target.id==='qv')QB.vattu=e.target.value;else if(e.target.id==='qd')QB.dilai=e.target.value;else if(e.target.id==='qn')QB.ghichu=e.target.value;else return;sync()};
+ $('#qok').onclick=sendQ}
+document.addEventListener('click',e=>{if(!QB||!$('#qok'))return;const b=e.target.closest('[data-pa],[data-pd],[data-pm],[data-pp],[data-ed],[data-pc],#qadd');if(!b)return;const d=b.dataset,y=$('#pan').scrollTop;
+ if(d.pa!=null){const p=PR[+d.pa];QB.lines.push({n:p.n,q:1,p:d2k(p.lo),lo:p.lo,hi:p.hi,u:p.u,note:p.note});toast('Đã thêm '+p.n)}
+ else if(d.pd!=null)QB.lines.splice(+d.pd,1);
+ else if(d.pm!=null){const l=QB.lines[+d.pm];l.q=Math.max(1,(+l.q||1)-1)}
+ else if(d.pp!=null){const l=QB.lines[+d.pp];l.q=(+l.q||0)+1}
+ else if(d.ed!=null)QB.extra.splice(+d.ed,1);
+ else if(d.pc!=null)QB.pct=+d.pc;
+ else if(b.id==='qadd')QB.extra.push({n:'',a:''});
+ drawQ();$('#pan').scrollTop=y;if(b.id==='qadd'){const n=document.querySelector(`[data-en="${QB.extra.length-1}"]`);n&&n.focus()}});
+async function sendQ(e){const t=qTotal();if(t.total<=0)return toast('Chưa có số tiền nào');if(QB.lines.some(l=>!k2d(l.p)))return toast('Có mục chưa nhập giá');if(QB.extra.some(l=>l.n.trim()&&!k2d(l.a)))return toast('Dòng phát sinh chưa có tiền');
+ const data={code:QB.code,lines:QB.lines.map(l=>({n:l.n,q:+l.q||1,p:k2d(l.p),u:l.u})),extra:QB.extra.filter(l=>l.n.trim()).map(l=>({n:l.n.trim(),a:k2d(l.a)})),vattu:k2d(QB.vattu),dilai:k2d(QB.dilai),pct:QB.pct,ghichu:QB.ghichu.trim()};
+ try{const r=await run(e.currentTarget,call('quote',data));const o=findO(QB.code);QB=null;
+  openSh(`${hd('Đã báo giá '+esc(o.code))}<div class="tot"><span>Tổng</span><span>${vnd(r.total)}</span></div><div class="sec">Tin gửi khách</div><pre class="msg">${esc(r.msg)}</pre><div class="btns full"><button class="btn" id="cpm">Copy tin</button>${o.phone?`<a class="btn gh" href="https://zalo.me/${esc(o.phone)}" target="_blank" rel="noopener">Mở Zalo khách</a>`:''}</div><p class="empty">Trên web, khách tra cứu đơn sẽ thấy trạng thái “Đã báo giá” và số tiền.</p>`);
+  $('#cpm').onclick=()=>copy(r.msg)}catch(er){}}
+
+/* ---------- thợ ---------- */
+function thoView(){return `<div class="card"><h3 style="margin:0 0 10px;font-size:17px">Thêm thợ mới</h3><div class="two"><input id="tn" placeholder="Tên thợ"><input id="tp" inputmode="tel" placeholder="Số điện thoại"></div><input id="tgm" type="email" placeholder="Gmail (để lịch Google báo khi giao đơn)" style="margin-top:8px"><button class="btn" style="width:100%;margin-top:10px" data-y="add">Tạo mã cho thợ</button></div>
+ ${THO.map(t=>`<div class="card" style="${t.on?'':'opacity:.6'}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:17px">${esc(t.ten)}</b> <span class="pill">${esc(t.ma)}</span>${t.on?'':' <span class="pill p-huy">Đang nghỉ</span>'}<div class="empty" style="padding:2px 0">${esc(t.phone||'')}${t.gmail?' · '+esc(t.gmail):' · chưa có Gmail'}</div></div><div style="text-align:right"><small style="color:var(--mut)">Mã vào app</small><div class="pinbig">${esc(t.pin)}</div></div></div>
+ <div class="btns" style="margin-top:10px"><button class="btn sm" data-y="inv" data-m="${esc(t.ma)}">Copy lời mời</button><button class="btn sm gh" data-y="pin" data-m="${esc(t.ma)}">Đổi mã</button><button class="btn sm gh" data-y="off" data-m="${esc(t.ma)}">${t.on?'Cho nghỉ':'Cho làm lại'}</button></div></div>`).join('')||'<div class="card empty">Chưa có thợ nào. Có người vô làm thì nhập tên ở trên, app tạo mã 6 số để đưa cho họ.</div>'}
+ <p class="empty">Thợ chỉ thấy đơn mày giao cho họ. Cho nghỉ là mã đó vô không được nữa.</p>`}
+const invite=t=>`Chào ${t.ten}, đây là app nhận việc của TonGia Services.\nMở link: ${location.href.split('#')[0].split('?')[0]}\nMã vào app của bạn: ${t.pin}\nMở xong bấm "Thêm vào màn hình chính" để lần sau mở nhanh. Đừng đưa mã cho người khác.`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-y]');if(!b)return;const y=b.dataset.y,m=b.dataset.m;
+ if(y==='add'){const ten=$('#tn').value.trim();if(!ten)return toast('Nhập tên thợ');try{const r=await run(b,call('thoAdd',{ten,phone:$('#tp').value,gmail:$('#tgm').value}));THO=r.thos;render();toast('Đã tạo mã '+r.pin+' cho '+ten)}catch(er){}return}
+ if(y==='inv'){const t=THO.find(x=>x.ma===m);if(t)copy(invite(t));return}
+ if(y==='pin'){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Bấm lần nữa để đổi';return}try{const r=await run(b,call('thoPin',{ma:m}));THO=r.thos;render();toast('Mã mới: '+r.pin)}catch(er){}return}
+ if(y==='off'){try{const r=await run(b,call('thoOff',{ma:m}));THO=r.thos;render()}catch(er){}return}
+});
+
+/* ---------- menu ---------- */
+function menu(){openSh(`${hd('Tuỳ chọn')}${W.chu?`<div class="card"><b>Đổi mã chủ</b><div class="two" style="margin-top:8px"><input id="op" type="password" inputmode="numeric" maxlength="6" placeholder="Mã mới 6 số"><button class="btn" id="opb">Đổi</button></div></div><div class="card"><b>Bảng giá</b><p class="empty" style="margin:4px 0 0">Sửa giá ở trang <b>BangGia</b> trong Google Sheet “TonGia Services - Đơn Hàng”. App tự lấy giá mới khi tải lại.</p></div>`:''}<button class="btn gh" style="width:100%" id="lo">Đăng xuất</button>`);
+ $('#lo').onclick=()=>logout();const ob=$('#opb');if(ob)ob.onclick=async ev=>{const v=$('#op').value.trim();if(!/^\d{6}$/.test(v))return toast('Mã phải đúng 6 số');try{await run(ev.currentTarget,call('ownerPin',{pin:v}));PIN=v;try{if(localStorage.getItem('tgPin'))localStorage.setItem('tgPin',v)}catch(x){}toast('Đã đổi mã chủ');closeSh()}catch(er){}}}
+
+if(PIN){$('#app').innerHTML='<div class="login"><div><div class="logo">T</div><p>Đang tải đơn…</p></div></div>';load().catch(e=>{if(e.message!=='pin')loginView(e.message)})}else loginView();
+})();
+</script>
+</body>
+</html>
