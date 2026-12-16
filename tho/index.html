@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TonGia Thợ">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>TonGia Thợ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -262,6 +265,7 @@ function menu(){openSh(`${hd('Tuỳ chọn')}${W.chu?`<div class="card"><b>Đổ
  $('#lo').onclick=()=>logout();const ob=$('#opb');if(ob)ob.onclick=async ev=>{const v=$('#op').value.trim();if(!/^\d{6}$/.test(v))return toast('Mã phải đúng 6 số');try{await run(ev.currentTarget,call('ownerPin',{pin:v}));PIN=v;try{if(localStorage.getItem('tgPin'))localStorage.setItem('tgPin',v)}catch(x){}toast('Đã đổi mã chủ');closeSh()}catch(er){}}}
 
 if(PIN){$('#app').innerHTML='<div class="login"><div><div class="logo">T</div><p>Đang tải đơn…</p></div></div>';load().catch(e=>{if(e.message!=='pin')loginView(e.message)})}else loginView();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 })();
 </script>
 </body>
