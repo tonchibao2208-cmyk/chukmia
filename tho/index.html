@@ -108,6 +108,22 @@ pre.msg{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--card);
 .tg{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
 .tg input{width:22px;min-height:22px}
 .pinbig{font:800 26px/1 monospace;letter-spacing:4px;color:var(--pu)}
+.big{width:100%;min-height:58px;font-size:18px}
+.hint{color:var(--mut);font-size:14px;text-align:center;margin:8px 0 0}
+.prog{display:flex;margin:0 0 14px}
+.prog div{flex:1;text-align:center;font-size:12px;color:var(--mut);position:relative}
+.prog i{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:var(--line);font-style:normal;font-weight:800;position:relative;z-index:1}
+.prog div::before{content:'';position:absolute;top:14px;left:-50%;right:50%;height:3px;background:var(--line)}
+.prog div:first-child::before{display:none}
+.prog .done i{background:var(--grn);color:#fff}.prog .done::before,.prog .now::before{background:var(--grn)}
+.prog .now i{background:var(--grad);color:#fff;box-shadow:0 0 0 4px #c13fd833}.prog .now span{color:var(--ink);font-weight:700}
+details.more{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
+details.more summary{cursor:pointer;list-style:none;min-height:48px;display:flex;align-items:center;font-weight:700;font-size:15px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:'▾';margin-left:auto;color:var(--mut)}
+details.more[open]{padding-bottom:12px}
+.ln2{grid-template-columns:minmax(0,1fr) auto}.ln3{grid-template-columns:minmax(0,1fr) auto auto}
+.pk{display:flex;align-items:center;gap:4px}.pk input{width:84px;min-height:38px;text-align:right;padding:0 8px}.pk span{color:var(--mut);font-weight:700}
 </style>
 </head>
 <body>
@@ -185,25 +201,42 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)
 /* ---------- chi tiết đơn ---------- */
 const findO=c=>ORD.find(o=>o.code===c);
 function put(o){const i=ORD.findIndex(x=>x.code===o.code);if(i>=0)ORD[i]=o;render()}
-function detail(code){const o=findO(code);if(!o)return;const mu=mapUrl(o),ph=o.phone,can=!DONE.includes(o.st);
- const lienhe=`<div class="btns full" style="margin-bottom:12px">${ph?`<a class="btn" href="tel:${esc(ph)}">📞 Gọi</a><a class="btn gh" href="https://zalo.me/${esc(ph)}" target="_blank" rel="noopener">Zalo</a>`:''}${mu?`<a class="btn gh" href="${esc(mu)}" target="_blank" rel="noopener">🧭 Chỉ đường</a>`:''}</div>`;
- const info=`<div class="card kv"><span>Khách</span><b>${esc(o.name)} · ${esc(o.kh)}</b><span>SĐT</span><b>${esc(ph)}</b><span>Gói</span><b>${esc(o.pkg)}</b><span>Việc</span><b>${esc(o.items||'Chưa chọn')}</b>${where(o)?`<span>Địa chỉ</span><b>${esc(where(o))}</b>`:''}${o.km!=null?`<span>Quãng đường</span><b>~${esc(o.km)} km · đi lại ${o.travel?vnd(o.travel):'miễn phí'}</b>`:''}${o.note?`<span>Khách ghi</span><b>${esc(o.note.split(' | ')[0])}</b>`:''}<span>Đặt lúc</span><b>${esc(o.time)}</b>${o.hen?`<span>Hẹn làm</span><b>${esc(o.hen)}</b>`:''}${W.chu?`<span>Thợ</span><b>${o.tho?esc(tname(o.tho)):'Chưa giao'}</b>`:''}</div>`;
- const bg=o.detail?`<div class="sec">Báo giá ${o.qAt?'· '+esc(o.qAt):''}</div><pre class="msg">${esc(o.detail)}</pre><div class="btns" style="margin-bottom:10px"><button class="btn sm gh" data-x="cpq" data-c="${esc(o.code)}">Copy tin gửi khách</button></div>`:'';
- const tien=o.paid?`<div class="card" style="border-color:var(--grn)"><b style="color:var(--grn)">✓ Đã thu ${vnd(o.paid)}</b> <span style="color:var(--mut);font-size:14px">${esc(o.pAt)}</span></div>`:'';
- const act=can?`<div class="sec">Làm tiếp</div><div class="btns full">${W.chu?`<button class="btn ${o.tho?'gh':''}" data-x="giao" data-c="${esc(o.code)}">${o.tho?'Đổi thợ':'Giao thợ'}</button>`:''}<button class="btn gh" data-x="hen" data-c="${esc(o.code)}">⏰ Hẹn giờ</button><button class="btn ${o.quote?'gh':''}" data-x="bao" data-c="${esc(o.code)}">${o.quote?'Báo giá lại':'Báo giá'}</button></div>
- <div class="btns full" style="margin-top:8px">${!o.paid?`<button class="btn grn" data-x="thu" data-c="${esc(o.code)}">💵 Đã nhận tiền</button>`:''}${o.st!==ST.lam?`<button class="btn gh" data-x="st" data-v="${ST.lam}" data-c="${esc(o.code)}">Đang làm</button>`:''}<button class="btn gh" data-x="st" data-v="${ST.xong}" data-c="${esc(o.code)}">✅ Xong</button></div>`:(W.chu?`<div class="btns"><button class="btn sm gh" data-x="st" data-v="${ST.giao}" data-c="${esc(o.code)}">Mở lại đơn</button></div>`:'');
- openSh(`${hd(`${esc(o.code)} <span class="pill ${PCLS[o.st]||''}" style="font-size:12px;vertical-align:middle">${esc(o.st)}</span>`)}${lienhe}${info}${tien}${bg}${act}
- <div class="sec">Ghi chú nội bộ (khách không thấy)</div><textarea id="inote" rows="2" placeholder="vd: khách hẹn chiều, cần mang thang">${esc(o.inote)}</textarea><div class="btns" style="margin-top:8px"><button class="btn sm gh" data-x="note" data-c="${esc(o.code)}">Lưu ghi chú</button>${W.chu&&can?`<span style="flex:1"></span><button class="btn sm gh" data-x="huy" data-c="${esc(o.code)}" style="color:var(--red)">Huỷ đơn</button>`:''}</div>`)}
+/* ---------- chi tiết đơn: mỗi bước 1 nút lớn ---------- */
+let GCODE='';
+const STEPS=['Giao thợ','Báo giá','Thu tiền','Làm','Xong'];
+function stepAt(o){return {[ST.moi]:0,[ST.giao]:1,[ST.bg]:2,[ST.tt]:3,[ST.lam]:3,[ST.xong]:5}[o.st]??0}
+function nextAct(o){const c=esc(o.code);
+ if(o.st===ST.moi)return W.chu?{b:`<button class="btn big" data-x="giao" data-c="${c}">👷 Giao thợ</button>`,h:'Chọn thợ đi làm đơn này. Mày tự làm thì bấm “Tự làm, báo giá luôn” bên dưới.',s:`<button class="btn sm gh" data-x="bao" data-c="${c}" style="width:100%;margin-top:8px">Tự làm, báo giá luôn</button>`}:{b:`<button class="btn big" data-x="bao" data-c="${c}">📝 Báo giá cho khách</button>`,h:'Chọn dịch vụ, app tự cộng tiền.'};
+ if(o.st===ST.giao)return{b:`<button class="btn big" data-x="bao" data-c="${c}">📝 Báo giá cho khách</button>`,h:'App điền sẵn việc khách đã chọn, coi lại giá rồi gửi.'};
+ if(o.st===ST.bg)return{b:`<button class="btn big grn" data-x="thu" data-c="${c}">💵 Khách đã trả tiền</button>`,h:'Khách chuyển khoản hoặc đưa tiền mặt xong thì bấm.',s:`<button class="btn sm gh" data-x="cpq" data-c="${c}" style="width:100%;margin-top:8px">Copy lại tin báo giá gửi khách</button>`};
+ if(o.st===ST.tt)return{b:`<button class="btn big" data-x="st" data-v="${ST.lam}" data-c="${c}">🔧 Bắt đầu làm</button>`,h:'Tới nhà khách, bắt tay vào làm thì bấm.'};
+ if(o.st===ST.lam)return{b:`<button class="btn big grn" data-x="st" data-v="${ST.xong}" data-c="${c}">✅ Làm xong</button>`,h:'Làm xong, khách kiểm tra ổn thì bấm.'};
+ return null}
+function detail(code){const o=findO(code);if(!o)return;const mu=mapUrl(o),ph=o.phone,can=!DONE.includes(o.st),c=esc(o.code),at=stepAt(o),na=nextAct(o);
+ const prog=o.st===ST.huy?`<div class="card" style="text-align:center;color:var(--mut)">Đơn này đã huỷ</div>`:`<div class="prog">${STEPS.map((s,i)=>`<div class="${i<at?'done':i===Math.floor(at)?'now':''}"><i>${i<at?'✓':i+1}</i><span>${s}</span></div>`).join('')}</div>`;
+ const main=na?`${na.b}<p class="hint">${na.h}</p>${na.s||''}`:'';
+ const lienhe=`<div class="btns full" style="margin:14px 0 10px">${ph?`<a class="btn gh" href="tel:${esc(ph)}">📞 Gọi</a><a class="btn gh" href="https://zalo.me/${esc(ph)}" target="_blank" rel="noopener">Zalo</a>`:''}${mu?`<a class="btn gh" href="${esc(mu)}" target="_blank" rel="noopener">🧭 Bản đồ</a>`:''}</div>`;
+ const info=`<div class="card kv"><span>Khách</span><b>${esc(o.name)}</b><span>Việc</span><b>${esc(o.items||o.pkg||'Chưa chọn')}</b>${where(o)?`<span>Địa chỉ</span><b>${esc(where(o))}</b>`:''}${o.km!=null?`<span>Đi lại</span><b>~${esc(o.km)} km · ${o.travel?vnd(o.travel):'miễn phí'}</b>`:''}${o.note?`<span>Khách ghi</span><b>${esc(o.note.split(' | ')[0])}</b>`:''}${o.hen?`<span>Hẹn làm</span><b>⏰ ${esc(o.hen)}</b>`:''}${W.chu?`<span>Thợ</span><b>${o.tho?esc(tname(o.tho)):'Chưa giao'}</b>`:''}${o.quote?`<span>Đã báo</span><b>${vnd(o.quote)}</b>`:''}${o.paid?`<span>Đã thu</span><b style="color:var(--grn)">${vnd(o.paid)}</b>`:''}</div>`;
+ const bg=o.detail?`<details class="more"><summary>Xem chi tiết báo giá</summary><pre class="msg">${esc(o.detail)}</pre></details>`:'';
+ const more=`<details class="more"><summary>Thêm: hẹn giờ, đổi thợ, ghi chú${W.chu?', huỷ':''}</summary><div class="btns full" style="margin-bottom:10px">${can?`<button class="btn sm gh" data-x="hen" data-c="${c}">⏰ Hẹn giờ</button>`:''}${can&&W.chu&&o.st!==ST.moi?`<button class="btn sm gh" data-x="giao" data-c="${c}">Đổi thợ</button>`:''}${can&&o.quote&&o.st!==ST.giao?`<button class="btn sm gh" data-x="bao" data-c="${c}">Báo giá lại</button>`:''}${can&&!o.paid&&o.st!==ST.bg&&o.st!==ST.moi?`<button class="btn sm gh" data-x="thu" data-c="${c}">Đã nhận tiền</button>`:''}</div>
+ <textarea id="inote" rows="2" placeholder="Ghi chú nội bộ, khách không thấy. vd: cần mang thang">${esc(o.inote)}</textarea><div class="btns" style="margin-top:8px"><button class="btn sm gh" data-x="note" data-c="${c}">Lưu ghi chú</button><span style="flex:1"></span>${W.chu&&can?`<button class="btn sm gh" data-x="huy" data-c="${c}" style="color:var(--red)">Huỷ đơn</button>`:''}${W.chu&&!can?`<button class="btn sm gh" data-x="st" data-v="${ST.giao}" data-c="${c}">Mở lại đơn</button>`:''}</div></details>`;
+ openSh(`${hd(`${c} <span class="pill ${PCLS[o.st]||''}" style="font-size:12px;vertical-align:middle">${esc(o.st)}</span>`)}${prog}${main}${lienhe}${info}${bg}${more}`)}
 async function run(btn,p){const t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Đang lưu…'}try{const r=await p;if(r.order)put(r.order);return r}catch(e){if(e.message!=='pin')toast(e.message||'Lỗi, thử lại');throw e}finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=t}}}
+/* giờ hẹn bấm nhanh */
+const p2=n=>String(n).padStart(2,'0');
+const loc=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+function quickTimes(){const n=new Date(),r=m=>{const d=new Date(n.getTime()+m*60000);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);return loc(d)},at=(dd,h)=>{const d=new Date(n);d.setDate(d.getDate()+dd);d.setHours(h,0,0,0);return loc(d)},L=[['Chưa hẹn',''],['Ngay bây giờ',r(0)],['1 tiếng nữa',r(60)],['2 tiếng nữa',r(120)]];
+ if(n.getHours()<13)L.push(['Chiều nay 14h',at(0,14)]);if(n.getHours()<17)L.push(['Tối nay 18h',at(0,18)]);L.push(['Sáng mai 8h',at(1,8)],['Chiều mai 14h',at(1,14)],['Chọn giờ khác','pick']);return L}
+const timeChips=(cur)=>`<div class="chips" id="tq">${quickTimes().map(([l,v],i)=>`<button class="chip ${(cur?v==='pick':i===0)?'on':''}" data-tq="${v}">${l}</button>`).join('')}</div><input type="datetime-local" id="tp" value="${esc(cur||'')}" style="margin-top:10px" ${cur?'':'hidden'}>`;
+function pickedTime(){const on=document.querySelector('#tq .chip.on');if(!on)return '';const v=on.dataset.tq;return v==='pick'?$('#tp').value:v}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(!b)return;document.querySelectorAll('#tq .chip').forEach(z=>z.classList.toggle('on',z===b));const tp=$('#tp');if(tp){tp.hidden=b.dataset.tq!=='pick';if(!tp.hidden)tp.focus()}});
 const dtl=s=>{const m=String(s||'').match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/);return m?`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}`:''};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x,c=b.dataset.c,o=findO(c);
- if(x==='giao'){openSh(`${hd('Giao đơn '+esc(c))}<div class="sec">Chọn thợ</div><div class="chips" id="gt">${THO.filter(t=>t.on).map(t=>`<button class="chip ${o.tho===t.ma?'on':''}" data-t="${esc(t.ma)}">${esc(t.ten)}</button>`).join('')||'<div class="empty">Chưa có thợ. Vào tab Thợ để tạo mã.</div>'}<button class="chip ${!o.tho?'on':''}" data-t="">Chưa giao</button></div><label class="f" style="margin-top:12px"><span>Hẹn làm lúc (không bắt buộc)</span><input type="datetime-local" id="gh" value="${dtl(o.hen)}"></label><p class="empty" style="margin:0 0 10px">Giao xong, lịch Google của thợ sẽ báo (nếu thợ có Gmail).</p><button class="btn" style="width:100%" id="gok">Giao đơn</button>`);
-  let pick=o.tho||'';$('#gt').onclick=ev=>{const t=ev.target.closest('[data-t]');if(!t)return;pick=t.dataset.t;document.querySelectorAll('#gt .chip').forEach(z=>z.classList.toggle('on',z===t))};
-  $('#gok').onclick=async ev=>{try{await run(ev.currentTarget,call('assign',{code:c,tho:pick,hen:$('#gh').value}));toast(pick?'Đã giao cho '+tname(pick):'Đã bỏ giao');detail(c)}catch(er){}};return}
- if(x==='hen'){openSh(`${hd('Hẹn giờ làm '+esc(c))}<label class="f"><span>Ngày giờ hẹn với khách</span><input type="datetime-local" id="hh" value="${dtl(o.hen)}"></label><button class="btn" style="width:100%" id="hok">Lưu giờ hẹn</button>`);
-  $('#hok').onclick=async ev=>{try{await run(ev.currentTarget,call('hen',{code:c,hen:$('#hh').value}));toast('Đã lưu giờ hẹn');detail(c)}catch(er){}};return}
+ if(x==='giao'){GCODE=c;const L=THO.filter(t=>t.on);openSh(`${hd('Giao đơn '+esc(c))}<div class="sec">1. Hẹn giờ (bấm chọn, không bắt buộc)</div>${timeChips(dtl(o.hen))}<div class="sec" style="margin-top:16px">2. Bấm tên thợ là giao luôn</div>${L.map(t=>`<button class="btn big ${o.tho===t.ma?'':'gh'}" data-gt="${esc(t.ma)}" style="margin-bottom:8px">👷 ${esc(t.ten)}${o.tho===t.ma?' (đang giao)':''}</button>`).join('')||`<div class="card empty">Chưa có thợ nào. Vào tab <b>Thợ</b> để tạo mã cho thợ trước.</div>`}${o.tho?`<button class="btn sm gh" data-gt="" style="width:100%;margin-top:4px">Bỏ giao, để đơn về lại “Chờ liên hệ”</button>`:''}`);return}
+ if(x==='hen'){openSh(`${hd('Hẹn giờ làm '+esc(c))}${timeChips(dtl(o.hen))}<button class="btn big" style="margin-top:14px" id="hok">Lưu giờ hẹn</button>`);
+  $('#hok').onclick=async ev=>{try{await run(ev.currentTarget,call('hen',{code:c,hen:pickedTime()}));toast('Đã lưu giờ hẹn');detail(c)}catch(er){}};return}
  if(x==='bao'){quoteView(c);return}
- if(x==='thu'){openSh(`${hd('Đã nhận tiền '+esc(c))}<label class="f"><span>Số tiền đã nhận (nghìn đồng, gõ 350 = 350.000đ)</span><input id="tm" inputmode="decimal" value="${esc(d2k(o.quote))}" style="font-size:26px;font-weight:800"></label><div class="empty" id="tmv" style="margin-top:-6px"></div><button class="btn grn" style="width:100%" id="tok">Xác nhận đã nhận</button>`);
+ if(x==='thu'){openSh(`${hd('Khách đã trả tiền')}<label class="f"><span>Số tiền nhận được (nghìn đồng, 350 = 350.000đ)</span><input id="tm" inputmode="decimal" value="${esc(d2k(o.quote))}" style="font-size:28px;font-weight:800;text-align:center"></label><div class="empty" id="tmv" style="margin-top:-6px;text-align:center"></div><button class="btn big grn" id="tok">Xác nhận đã nhận tiền</button>`);
   const i=$('#tm'),sv=()=>$('#tmv').textContent='= '+vnd(k2d(i.value));i.oninput=sv;sv();
   $('#tok').onclick=async ev=>{const a=k2d(i.value);if(!a)return toast('Nhập số tiền');try{await run(ev.currentTarget,call('paid',{code:c,amount:a}));toast('Đã ghi nhận '+vnd(a));detail(c)}catch(er){}};return}
  if(x==='st'){try{await run(b,call('status',{code:c,st:b.dataset.v}));toast(b.dataset.v===ST.xong?'Xong việc, giỏi!':'Đã cập nhật');detail(c)}catch(er){}return}
@@ -211,40 +244,57 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-x]')
  if(x==='note'){try{await run(b,call('note',{code:c,note:$('#inote').value}));toast('Đã lưu ghi chú')}catch(er){}return}
  if(x==='cpq'){copy(msgFor(o,o.detail));return}
 });
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-gt]');if(!b)return;const c=GCODE,ma=b.dataset.gt;
+ try{await run(b,call('assign',{code:c,tho:ma,hen:pickedTime()}));toast(ma?'Đã giao cho '+tname(ma):'Đã bỏ giao');detail(c)}catch(er){}});
 function msgFor(o,detailText){return ['[TonGia Services] Báo giá đơn '+o.code,'Khách: '+o.name,detailText,'','Anh/chị đồng ý thì thanh toán trước, TonGia bắt đầu làm ngay.','Tra cứu đơn: '+WEB+' (nhập mã '+o.code+' và số điện thoại).','Hotline/Zalo: 0333 253 342'].join('\n')}
 
-/* ---------- báo giá ---------- */
+/* ---------- báo giá: tự điền sẵn ---------- */
 let QB=null;
-function quoteView(code){const o=findO(code);QB={code,lines:[],extra:[],vattu:'',dilai:d2k(o.travel),pct:0,ghichu:'',f:''};if(/Combo chủ trọ A(10|15|30)/.test(o.items))QB.pct=+RegExp.$1;drawQ()}
+const baseN=n=>String(n).replace(/\s*\(.*?\)\s*/g,' ').trim().toLowerCase();
+function quoteView(code){const o=findO(code),it=String(o.items||'').toLowerCase();
+ QB={code,lines:[],extra:[],vattu:'',dilai:d2k(o.travel),pct:0,ghichu:'',f:'',showE:false,showV:false,showP:false,pick:false};
+ const add=p=>{if(!QB.lines.some(l=>l.n===p.n))QB.lines.push({n:p.n,q:1,p:d2k(p.lo),lo:p.lo,hi:p.hi,u:p.u,note:p.note})};
+ PR.forEach(p=>{if(it.includes(baseN(p.n)))add(p)});
+ const ALIAS={'khoan tường, lắp kệ, treo rèm':['khoan tường','lắp kệ, treo rèm'],'lắp đồ nội thất nhẹ':['lắp kệ, treo rèm']};
+ Object.keys(ALIAS).forEach(k=>{if(it.includes(k))ALIAS[k].forEach(s=>PR.filter(p=>p.n.toLowerCase().includes(s)).forEach(add))});
+ ['sửa chập điện, mất điện'].forEach(k=>{if(it.includes(k)&&!PR.some(p=>baseN(p.n)===k))QB.lines.push({n:'Sửa chập điện, mất điện',q:1,p:'',lo:null,hi:null,u:'',note:''})});
+ const m=it.match(/combo chủ trọ a(10|15|30)/);if(m){QB.pct=+m[1];QB.showP=true}
+ QB.pick=!QB.lines.length;drawQ()}
 function qTotal(){const cong=QB.lines.reduce((s,l)=>s+Math.round((+l.q||0)*k2d(l.p)),0)+QB.extra.reduce((s,l)=>s+k2d(l.a),0),giam=Math.round(cong*QB.pct/100);return{cong,giam,total:cong-giam+k2d(QB.vattu)+k2d(QB.dilai)}}
 function drawQ(){const o=findO(QB.code),groups=[...new Set(PR.map(p=>p.g))],t=qTotal(),fl=QB.f.toLowerCase();
- openSh(`${hd('Báo giá '+esc(QB.code))}<div class="empty" style="margin-top:-6px">${esc(o.name)} · ${esc(o.items||o.pkg)}</div>
- <div class="sec">Chọn dịch vụ (bấm để thêm)</div><input id="qf" type="search" placeholder="Tìm dịch vụ…" value="${esc(QB.f)}" style="margin-bottom:8px">
- ${groups.map(g=>{const L=PR.filter(p=>p.g===g&&(!fl||p.n.toLowerCase().includes(fl)));return L.length?`<div class="sec" style="margin-top:8px">${esc(g)}</div><div class="chips">${L.map(p=>`<button class="chip" data-pa="${esc(PR.indexOf(p))}">+ ${esc(p.n)}</button>`).join('')}</div>`:''}).join('')}
- <div class="sec">Các mục báo giá (giá gõ theo nghìn, 87 = 87.000đ)</div><div class="card" id="ql">${QB.lines.map((l,i)=>`<div class="ln"><div><div class="nm">${esc(l.n)}</div><small>${l.lo?`Giá web ${vnd(l.lo)}${l.hi&&l.hi!==l.lo?' – '+vnd(l.hi):''}`:'Thoả thuận'}${l.u?' / '+esc(l.u):''}${l.note?' · '+esc(l.note):''}</small></div><button class="ib" data-pd="${i}" aria-label="Bỏ mục" style="color:var(--mut)">✕</button><div class="qty"><button data-pm="${i}" aria-label="Bớt">−</button><input data-qq="${i}" inputmode="decimal" value="${esc(l.q)}" aria-label="Số lượng"><button data-pp="${i}" aria-label="Thêm">+</button></div><input data-qp="${i}" inputmode="decimal" value="${esc(l.p)}" placeholder="giá" style="width:96px;min-height:38px;text-align:right" aria-label="Đơn giá, nghìn đồng"></div>`).join('')||'<div class="empty">Chưa chọn dịch vụ nào.</div>'}</div>
- <div class="sec">Phát sinh (việc ngoài bảng giá)</div><div id="qe">${QB.extra.map((l,i)=>`<div class="two" style="grid-template-columns:minmax(0,1fr) 96px 40px;margin-bottom:8px"><input data-en="${i}" value="${esc(l.n)}" placeholder="vd: Thay thêm đoạn ống 1m"><input data-ea="${i}" inputmode="decimal" value="${esc(l.a)}" placeholder="nghìn" style="text-align:right"><button class="ib" data-ed="${i}" aria-label="Bỏ dòng" style="color:var(--mut)">✕</button></div>`).join('')}</div><button class="btn sm gh" id="qadd">+ Thêm dòng phát sinh</button>
- <div class="two" style="margin-top:14px"><label class="f"><span>Vật tư (nghìn)</span><input id="qv" inputmode="decimal" value="${esc(QB.vattu)}" placeholder="0"></label><label class="f"><span>Phí đi lại (nghìn)</span><input id="qd" inputmode="decimal" value="${esc(QB.dilai)}" placeholder="0"></label></div>
- <div class="sec" style="margin-top:4px">Giảm combo chủ trọ (trừ trên tiền công)</div><div class="chips" id="qc">${[0,10,15,30].map(p=>`<button class="chip ${QB.pct===p?'on':''}" data-pc="${p}">${p?'A'+p:'Không giảm'}</button>`).join('')}</div>
- <label class="f" style="margin-top:12px"><span>Ghi chú cho khách (không bắt buộc)</span><input id="qn" value="${esc(QB.ghichu)}" placeholder="vd: bảo hành 1 tháng"></label>
- <div class="tot"><span>Tổng</span><span id="qt">${vnd(t.total)}</span></div><div class="empty" id="qs" style="margin-top:-6px">Tiền công ${vnd(t.cong)}${t.giam?' · giảm '+vnd(t.giam):''}</div>
- <button class="btn" style="width:100%;margin-top:8px" id="qok">Gửi báo giá</button>`);
- const fi=$('#qf');fi.oninput=()=>{QB.f=fi.value;clearTimeout(fi._t);fi._t=setTimeout(()=>{const y=$('#pan').scrollTop;drawQ();$('#pan').scrollTop=y;const n=$('#qf');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
- const sync=()=>{const t=qTotal();$('#qt').textContent=vnd(t.total);$('#qs').textContent='Tiền công '+vnd(t.cong)+(t.giam?' · giảm '+vnd(t.giam):'')};
+ const lines=QB.lines.map((l,i)=>`<div class="ln"><div><div class="nm">${esc(l.n)}</div><small>${l.lo?`Giá web ${vnd(l.lo)}${l.hi&&l.hi!==l.lo?' – '+vnd(l.hi):''}`:'Thoả thuận, tự nhập giá'}${l.u?' / '+esc(l.u):''}</small></div><button class="ib" data-pd="${i}" aria-label="Bỏ mục" style="color:var(--mut)">✕</button><div class="qty"><button data-pm="${i}" aria-label="Bớt">−</button><input data-qq="${i}" inputmode="decimal" value="${esc(l.q)}" aria-label="Số lượng"><button data-pp="${i}" aria-label="Thêm">+</button></div><label class="pk"><input data-qp="${i}" inputmode="decimal" value="${esc(l.p)}" placeholder="giá" aria-label="Đơn giá, nghìn đồng"><span>k</span></label></div>`).join('');
+ const picker=`<input id="qf" type="search" placeholder="Tìm dịch vụ…" value="${esc(QB.f)}" style="margin-bottom:8px">${groups.map(g=>{const L=PR.filter(p=>p.g===g&&(!fl||p.n.toLowerCase().includes(fl)));return L.length?`<div class="sec" style="margin-top:8px">${esc(g)}</div><div class="chips">${L.map(p=>`<button class="chip" data-pa="${esc(PR.indexOf(p))}">+ ${esc(p.n)}</button>`).join('')}</div>`:''}).join('')}`;
+ openSh(`${hd('Báo giá cho '+esc(o.name))}<div class="empty" style="margin-top:-8px">Khách chọn: ${esc(o.items||o.pkg||'chưa chọn')}</div>
+ <div class="card" style="margin-top:8px">${lines||'<div class="empty">Chưa có mục nào, chọn dịch vụ bên dưới.</div>'}
+ <div class="ln ln2"><div><div class="nm">Phí đi lại</div><small>${o.km!=null?'Tự tính theo '+esc(o.km)+' km':'Nhập nếu có'}</small></div><label class="pk"><input id="qd" inputmode="decimal" value="${esc(QB.dilai)}" placeholder="0"><span>k</span></label></div>
+ ${QB.showV||QB.vattu?`<div class="ln ln2"><div><div class="nm">Vật tư</div><small>Đồ mua thêm: ống, dây, ổ cắm…</small></div><label class="pk"><input id="qv" inputmode="decimal" value="${esc(QB.vattu)}" placeholder="0"><span>k</span></label></div>`:''}
+ ${QB.extra.map((l,i)=>`<div class="ln ln3"><input data-en="${i}" value="${esc(l.n)}" placeholder="Phát sinh: vd thay thêm 1m ống"><button class="ib" data-ed="${i}" aria-label="Bỏ dòng" style="color:var(--mut)">✕</button><label class="pk"><input data-ea="${i}" inputmode="decimal" value="${esc(l.a)}" placeholder="0"><span>k</span></label></div>`).join('')}
+ ${QB.showP?`<div class="ln" style="display:block"><div class="nm" style="margin-bottom:6px">Giảm combo chủ trọ</div><div class="chips">${[0,10,15,30].map(p=>`<button class="chip ${QB.pct===p?'on':''}" data-pc="${p}">${p?'A'+p+' −'+p+'%':'Không giảm'}</button>`).join('')}</div></div>`:''}</div>
+ <div class="chips"><button class="chip" id="qadd">+ Phát sinh</button>${QB.showV||QB.vattu?'':'<button class="chip" id="qvt">+ Vật tư</button>'}${QB.showP?'':'<button class="chip" id="qpc">+ Giảm combo</button>'}<button class="chip" id="qpick">${QB.pick?'Ẩn danh sách dịch vụ':'+ Thêm dịch vụ'}</button></div>
+ ${QB.pick?`<div class="card" style="margin-top:10px">${picker}</div>`:''}
+ <div class="tot"><span>Tổng</span><span id="qt">${vnd(t.total)}</span></div><div class="empty" id="qs" style="margin-top:-6px">Tiền công ${vnd(t.cong)}${t.giam?' · giảm '+vnd(t.giam):''} · giá gõ theo nghìn (87 = 87.000đ)</div>
+ <input id="qn" value="${esc(QB.ghichu)}" placeholder="Ghi chú cho khách, không bắt buộc (vd: bảo hành 1 tháng)" style="margin:8px 0 10px">
+ <button class="btn big" id="qok">Gửi báo giá</button>`);
+ const fi=$('#qf');if(fi)fi.oninput=()=>{QB.f=fi.value;clearTimeout(fi._t);fi._t=setTimeout(()=>{const y=$('#pan').scrollTop;drawQ();$('#pan').scrollTop=y;const n=$('#qf');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)};
+ const sync=()=>{const t=qTotal();$('#qt').textContent=vnd(t.total);$('#qs').textContent='Tiền công '+vnd(t.cong)+(t.giam?' · giảm '+vnd(t.giam):'')+' · giá gõ theo nghìn (87 = 87.000đ)'};
  $('#pan').oninput=e=>{const d=e.target.dataset;if(d.qq!=null)QB.lines[d.qq].q=e.target.value;else if(d.qp!=null)QB.lines[d.qp].p=e.target.value;else if(d.en!=null)QB.extra[d.en].n=e.target.value;else if(d.ea!=null)QB.extra[d.ea].a=e.target.value;else if(e.target.id==='qv')QB.vattu=e.target.value;else if(e.target.id==='qd')QB.dilai=e.target.value;else if(e.target.id==='qn')QB.ghichu=e.target.value;else return;sync()};
  $('#qok').onclick=sendQ}
-document.addEventListener('click',e=>{if(!QB||!$('#qok'))return;const b=e.target.closest('[data-pa],[data-pd],[data-pm],[data-pp],[data-ed],[data-pc],#qadd');if(!b)return;const d=b.dataset,y=$('#pan').scrollTop;
- if(d.pa!=null){const p=PR[+d.pa];QB.lines.push({n:p.n,q:1,p:d2k(p.lo),lo:p.lo,hi:p.hi,u:p.u,note:p.note});toast('Đã thêm '+p.n)}
+document.addEventListener('click',e=>{if(!QB||!$('#qok'))return;const b=e.target.closest('[data-pa],[data-pd],[data-pm],[data-pp],[data-ed],[data-pc],#qadd,#qvt,#qpc,#qpick');if(!b)return;const d=b.dataset,y=$('#pan').scrollTop;let focus='';
+ if(d.pa!=null){const p=PR[+d.pa];QB.lines.push({n:p.n,q:1,p:d2k(p.lo),lo:p.lo,hi:p.hi,u:p.u,note:p.note});QB.pick=false;toast('Đã thêm '+p.n)}
  else if(d.pd!=null)QB.lines.splice(+d.pd,1);
  else if(d.pm!=null){const l=QB.lines[+d.pm];l.q=Math.max(1,(+l.q||1)-1)}
  else if(d.pp!=null){const l=QB.lines[+d.pp];l.q=(+l.q||0)+1}
  else if(d.ed!=null)QB.extra.splice(+d.ed,1);
  else if(d.pc!=null)QB.pct=+d.pc;
- else if(b.id==='qadd')QB.extra.push({n:'',a:''});
- drawQ();$('#pan').scrollTop=y;if(b.id==='qadd'){const n=document.querySelector(`[data-en="${QB.extra.length-1}"]`);n&&n.focus()}});
+ else if(b.id==='qadd'){QB.extra.push({n:'',a:''});focus=`[data-en="${QB.extra.length-1}"]`}
+ else if(b.id==='qvt'){QB.showV=true;focus='#qv'}
+ else if(b.id==='qpc')QB.showP=true;
+ else if(b.id==='qpick')QB.pick=!QB.pick;
+ drawQ();$('#pan').scrollTop=y;if(focus){const n=document.querySelector(focus);n&&n.focus()}});
 async function sendQ(e){const t=qTotal();if(t.total<=0)return toast('Chưa có số tiền nào');if(QB.lines.some(l=>!k2d(l.p)))return toast('Có mục chưa nhập giá');if(QB.extra.some(l=>l.n.trim()&&!k2d(l.a)))return toast('Dòng phát sinh chưa có tiền');
  const data={code:QB.code,lines:QB.lines.map(l=>({n:l.n,q:+l.q||1,p:k2d(l.p),u:l.u})),extra:QB.extra.filter(l=>l.n.trim()).map(l=>({n:l.n.trim(),a:k2d(l.a)})),vattu:k2d(QB.vattu),dilai:k2d(QB.dilai),pct:QB.pct,ghichu:QB.ghichu.trim()};
  try{const r=await run(e.currentTarget,call('quote',data));const o=findO(QB.code);QB=null;
-  openSh(`${hd('Đã báo giá '+esc(o.code))}<div class="tot"><span>Tổng</span><span>${vnd(r.total)}</span></div><div class="sec">Tin gửi khách</div><pre class="msg">${esc(r.msg)}</pre><div class="btns full"><button class="btn" id="cpm">Copy tin</button>${o.phone?`<a class="btn gh" href="https://zalo.me/${esc(o.phone)}" target="_blank" rel="noopener">Mở Zalo khách</a>`:''}</div><p class="empty">Trên web, khách tra cứu đơn sẽ thấy trạng thái “Đã báo giá” và số tiền.</p>`);
+  openSh(`${hd('Đã báo giá')}<div class="tot"><span>Tổng</span><span>${vnd(r.total)}</span></div><p class="hint" style="text-align:left">Bước tiếp: gửi tin này cho khách qua Zalo. Khách trả tiền xong thì mở đơn bấm “Khách đã trả tiền”.</p><pre class="msg">${esc(r.msg)}</pre><div class="btns full"><button class="btn" id="cpm">Copy tin</button>${o.phone?`<a class="btn gh" href="https://zalo.me/${esc(o.phone)}" target="_blank" rel="noopener">Mở Zalo khách</a>`:''}</div>`);
   $('#cpm').onclick=()=>copy(r.msg)}catch(er){}}
 
 /* ---------- thợ ---------- */
