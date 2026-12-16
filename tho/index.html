@@ -111,8 +111,8 @@ pre.msg{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--card);
 <div id="app"><div style="padding:40px 20px;text-align:center;color:#ff8fb8;font:600 16px sans-serif">Đang mở app…</div></div>
 <script>
 window.__loi=function(t){try{var d=document.getElementById('loi');if(!d){d=document.createElement('pre');d.id='loi';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#c4162a;color:#fff;padding:12px;border-radius:12px;white-space:pre-wrap;font:13px/1.4 monospace;max-height:60vh;overflow:auto';(document.body||document.documentElement).appendChild(d)}d.textContent+='LỖI: '+t+'\n'}catch(e){}};
-window.onerror=function(m,s,l,c,e){window.__loi(m+' (dòng '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,300):''));};
-window.addEventListener('unhandledrejection',function(e){window.__loi('promise: '+((e.reason&&e.reason.message)||e.reason));});
+window.onerror=function(m,s,l,c,e){if(!s||String(s).indexOf(location.origin+location.pathname)!==0||/zalo/i.test(m))return;window.__loi(m+' (dòng '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,300):''));};
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;if(!r||!r.stack||String(r.stack).indexOf(location.origin)<0)return;window.__loi('promise: '+((e.reason&&e.reason.message)||e.reason));});
 </script>
 
 <div class="sheet" id="sheet"><div class="bg" data-close></div><div class="pan" id="pan"></div></div>
@@ -169,7 +169,7 @@ function render(){$('#nav').innerHTML=tabs().map(([k,l])=>{const n=k==='moi'?cou
  const mo=new Date(),key=('0'+(mo.getMonth()+1)).slice(-2)+'/'+mo.getFullYear(),thu=ORD.filter(o=>o.paid&&String(o.pAt).includes(key)).reduce((s,o)=>s+o.paid,0);
  let L=ORD.filter(o=>tab==='moi'?o.st===ST.moi:tab==='lam'?(W.chu?DOING.includes(o.st):!DONE.includes(o.st)):DONE.includes(o.st));
  if(q){const s=q.toLowerCase();L=L.filter(o=>[o.code,o.name,o.phone,o.items,o.addr,o.note,o.kh].join(' ').toLowerCase().includes(s))}
- m.innerHTML=`<div class="stats">${W.chu?`<div class="stat ${count('moi')?'hot':''}"><b>${count('moi')}</b><span>Đơn mới</span></div><div class="stat"><b>${count('lam')}</b><span>Đang làm</span></div>`:`<div class="stat ${count('lam')?'hot':''}"><b>${count('lam')}</b><span>Việc đang có</span></div><div class="stat"><b>${count('xong')}</b><span>Đã xong</span></div>`}<div class="stat"><b>${vnd(thu).replace('.000đ','k')}</b><span>Đã thu tháng ${mo.getMonth()+1}</span></div></div>
+ m.innerHTML=`<div class="stats" style="${W.chu?'':'grid-template-columns:1fr 1fr'}">${W.chu?`<div class="stat ${count('moi')?'hot':''}"><b>${count('moi')}</b><span>Đơn mới</span></div><div class="stat"><b>${count('lam')}</b><span>Đang làm</span></div>`:`<div class="stat ${count('lam')?'hot':''}"><b>${count('lam')}</b><span>Việc đang có</span></div><div class="stat"><b>${count('xong')}</b><span>Đã xong</span></div>`}${W.chu?`<div class="stat"><b>${vnd(thu).replace('.000đ','k')}</b><span>Đã thu tháng ${mo.getMonth()+1}</span></div>`:''}</div>
  <input class="search" id="q" type="search" placeholder="Tìm tên, số điện thoại, mã đơn, địa chỉ…" value="${esc(q)}">
  <div id="list">${L.map((o,i)=>card(o,i)).join('')||`<div class="card empty">${tab==='moi'?'Chưa có đơn mới. Có đơn là lịch điện thoại báo liền.':'Không có đơn nào.'}</div>`}</div>`;
  const qi=$('#q');qi.oninput=()=>{q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{render();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)}}
