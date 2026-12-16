@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#fbfaff;--card:#fff;--ink:#2f2540;--mute:#7c7191;--line:#ebe4f7;--pk:#f19cbb;--pu:#9b7fe6;--bl:#6fa8f5;--btn:#8a63d8;--soft:#f1ebff;--spk:#fde8f1;--sbl:#e6f0ff;--top:linear-gradient(120deg,#fde1ec,#ece3ff 55%,#dcebff);--ok:#2f74d0;--bad:#e0527a}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17141f;--card:#221d2e;--ink:#f3eefc;--mute:#b5abc9;--line:#342c45;--btn:#9d7bf0;--soft:#2e2542;--spk:#3d2433;--sbl:#1f2c45;--top:linear-gradient(120deg,#3d2335,#2f2750 55%,#1f2c4a);--ok:#7fb3ff;--bad:#ff7fa0}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#17141f;--card:#221d2e;--ink:#f3eefc;--mute:#b5abc9;--line:#342c45;--btn:#9d7bf0;--soft:#2e2542;--spk:#3d2433;--sbl:#1f2c45;--top:linear-gradient(120deg,#3d2335,#2f2750 55%,#1f2c4a);--ok:#7fb3ff;--bad:#ff7fa0}
+:root{color-scheme:light dark;--bg:#fbfaff;--card:#fff;--ink:#2f2540;--mute:#7c7191;--line:#ebe4f7;--pk:#f19cbb;--pu:#9b7fe6;--bl:#6fa8f5;--btn:#8a63d8;--soft:#f1ebff;--spk:#fde8f1;--sbl:#e6f0ff;--top:linear-gradient(120deg,#fde1ec,#ece3ff 55%,#dcebff);--ok:#2f74d0;--bad:#e0527a;--qbg:#ffffffa6;--qink:#6f47c4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17141f;--card:#221d2e;--ink:#f3eefc;--mute:#b5abc9;--line:#342c45;--btn:#9d7bf0;--soft:#2e2542;--spk:#3d2433;--sbl:#1f2c45;--top:linear-gradient(120deg,#3d2335,#2f2750 55%,#1f2c4a);--ok:#7fb3ff;--bad:#ff7fa0;--qbg:#ffffff1f;--qink:#e3d6ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17141f;--card:#221d2e;--ink:#f3eefc;--mute:#b5abc9;--line:#342c45;--btn:#9d7bf0;--soft:#2e2542;--spk:#3d2433;--sbl:#1f2c45;--top:linear-gradient(120deg,#3d2335,#2f2750 55%,#1f2c4a);--ok:#7fb3ff;--bad:#ff7fa0;--qbg:#ffffff1f;--qink:#e3d6ff}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
@@ -33,7 +33,7 @@ header{background:var(--top);padding:calc(16px + env(safe-area-inset-top)) 18px 
 header .in,main{max-width:720px;margin:0 auto}
 header small{color:var(--mute);font-size:14px;font-weight:600}
 header h1{margin:2px 0 0;font-size:34px;line-height:1.05;font-weight:800}
-header p{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--btn);background:#ffffff99;border-radius:14px;padding:8px 12px}
+header p{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--qink);background:var(--qbg);border-radius:14px;padding:8px 12px}
 header p:empty{display:none}
 </style>
 <header><div class="in"><small id="today"></small><h1 id="ttl">Hôm nay</h1><p id="quote"></p></div></header>
