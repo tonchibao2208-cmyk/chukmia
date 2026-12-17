@@ -60,6 +60,7 @@ main{max-width:760px;margin:0 auto;padding:14px 16px}
 .o .nm{font-weight:700;font-size:17px;margin-top:4px}
 .o .sub{color:var(--mut);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .o .ft{display:flex;gap:10px;justify-content:space-between;margin-top:8px;font-size:14px}
+.o.late::before{content:'';position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:4px;background:#e5243b}.late-t{color:#e5243b;font-weight:800}
 .o.new::before{content:'';position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--pk)}
 .pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--soft)}
 .p-moi{background:var(--pk);color:#fff}.p-giao{background:#ffe7c2;color:#7a4b00}.p-bg{background:#dfe8ff;color:#1d47b8}
@@ -198,16 +199,19 @@ function render(){$('#nav').innerHTML=tabs().map(([k,l])=>{const n=k==='moi'?cou
  if(tab==='bc'){m.innerHTML=reportView();return}
  const mo=new Date(),key=('0'+(mo.getMonth()+1)).slice(-2)+'/'+mo.getFullYear(),thu=ORD.filter(o=>o.paid&&String(o.pAt).includes(key)).reduce((s,o)=>s+o.paid,0);
  let L=ORD.filter(o=>tab==='moi'?o.st===ST.moi:tab==='lam'?(W.chu?DOING.includes(o.st):!DONE.includes(o.st)):DONE.includes(o.st));
+ L.sort((a,b)=>late(b)-late(a));
  if(q){const s=q.toLowerCase();L=L.filter(o=>[o.code,o.name,o.phone,o.items,o.addr,o.note,o.kh].join(' ').toLowerCase().includes(s))}
  m.innerHTML=`${pushBanner()}${W.chu?'':`<div class="card quo"><small>Gửi ${esc(W.ten)}</small><b>${esc(cau())}</b></div>`}<div class="stats">${W.chu?`<div class="stat ${count('moi')?'hot':''}"><b>${count('moi')}</b><span>Đơn mới</span></div><div class="stat"><b>${count('lam')}</b><span>Đang làm</span></div>`:`<div class="stat ${count('lam')?'hot':''}"><b>${count('lam')}</b><span>Việc đang có</span></div><div class="stat"><b>${count('xong')}</b><span>Đã xong</span></div><div class="stat"><b>${vnd(myComm(key)).replace('.000đ','k')}</b><span>Hoa hồng T${mo.getMonth()+1}</span></div>`}${W.chu?`<div class="stat"><b>${vnd(thu).replace('.000đ','k')}</b><span>Đã thu tháng ${mo.getMonth()+1}</span></div>`:''}</div>
- <input class="search" id="q" type="search" placeholder="Tìm tên, số điện thoại, mã đơn, địa chỉ…" value="${esc(q)}">
+ <input class="search" id="q" type="search" placeholder="Tìm tên, số điện thoại, mã đơn, địa chỉ…" value="${esc(q)}">${W.chu&&tab==='moi'?'<button class="btn gh" data-x="add" style="width:100%;margin-bottom:12px">＋ Thêm đơn (khách gọi, nhắn Zalo…)</button>':''}
  <div id="list">${L.map((o,i)=>card(o,i)).join('')||`<div class="card empty">${tab==='moi'?'Chưa có đơn mới. Có đơn là lịch điện thoại báo liền.':'Không có đơn nào.'}</div>`}</div>`;
  const qi=$('#q');qi.oninput=()=>{q=qi.value;clearTimeout(qi._t);qi._t=setTimeout(()=>{render();const n=$('#q');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)}}
 function where(o){if(o.addr)return o.addr;const m=String(o.note).match(/Địa chỉ: ([^|]+)/);return m?m[1].trim():''}
 function mapUrl(o){if(o.lat!=null&&o.lng!=null)return `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`;const m=String(o.gmap||o.note).match(/maps\?q=(-?[\d.]+),(-?[\d.]+)/);if(m)return `https://www.google.com/maps/dir/?api=1&destination=${m[1]},${m[2]}`;const a=where(o);return a?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a):''}
 const tname=ma=>{if(ma==='CHU')return 'Chủ';const t=THO.find(x=>x.ma===ma);return t?t.ten:ma};
 const tnames=L=>(L||[]).map(tname).join(', ');
-function card(o,i){return `<button class="card o ${o.st===ST.moi?'new':''}" data-o="${esc(o.code)}" style="animation-delay:${Math.min(i,8)*.04}s"><div class="h"><b>${esc(o.code)}</b><span class="pill ${PCLS[o.st]||''}">${esc(o.st)}</span></div><div class="nm">${esc(o.name)} <span style="font-weight:500;color:var(--mut);font-size:14px">· ${esc(o.pkg)}</span></div><div class="sub">${esc(o.items||o.note)}</div>${where(o)?`<div class="sub">📍 ${esc(where(o))}</div>`:''}<div class="ft"><span>${esc(o.hen?'⏰ '+o.hen:o.time)}${W.chu&&o.tho.length?' · '+esc(tnames(o.tho)):''}</span><b>${o.paid?'Đã thu '+vnd(o.paid):o.quote?'Báo '+vnd(o.quote):''}</b></div></button>`}
+const henD=s=>{const m=String(s||'').match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/);return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]):null};
+const late=o=>{const d=henD(o.hen);return !!d&&[ST.moi,ST.giao,ST.bg,ST.tt].includes(o.st)&&d<new Date()};
+function card(o,i){return `<button class="card o ${late(o)?'late':o.st===ST.moi?'new':''}" data-o="${esc(o.code)}" style="animation-delay:${Math.min(i,8)*.04}s"><div class="h"><b>${esc(o.code)}</b><span class="pill ${PCLS[o.st]||''}">${esc(o.st)}</span></div><div class="nm">${esc(o.name)} <span style="font-weight:500;color:var(--mut);font-size:14px">· ${esc(o.pkg)}</span></div><div class="sub">${esc(o.items||o.note)}</div>${where(o)?`<div class="sub">📍 ${esc(where(o))}</div>`:''}<div class="ft"><span>${late(o)?'<span class="late-t">⚠️ Trễ hẹn</span> ':''}${esc(o.hen?'⏰ '+o.hen:o.time)}${W.chu&&o.tho.length?' · '+esc(tnames(o.tho)):''}</span><b>${o.paid?'Đã thu '+vnd(o.paid):o.quote?'Báo '+vnd(o.quote):''}</b></div></button>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)detail(b.dataset.o)});
 
 /* ---------- chi tiết đơn ---------- */
@@ -228,9 +232,11 @@ function nextAct(o){const c=esc(o.code);
 function detail(code){const o=findO(code);if(!o)return;const mu=mapUrl(o),ph=o.phone,can=!DONE.includes(o.st),c=esc(o.code),at=stepAt(o),na=nextAct(o);
  const prog=o.st===ST.huy?`<div class="card" style="text-align:center;color:var(--mut)">Đơn này đã huỷ</div>`:`<div class="prog">${STEPS.map((s,i)=>`<div class="${i<at?'done':i===Math.floor(at)?'now':''}"><i>${i<at?'✓':i+1}</i><span>${s}</span></div>`).join('')}</div>`;
  const back=(can&&[ST.bg,ST.tt,ST.lam].includes(o.st))||(W.chu&&!can)?`<button class="btn sm gh" data-x="back" data-c="${c}" style="width:100%;margin-top:8px">${can?'↩ Quay lại bước trước':'↩ Mở lại đơn (về bước trước)'}</button>`:'';
- const main=(na?`${na.b}<p class="hint">${na.h}</p>${na.s||''}`:'')+back;
+ const toi=ph&&[ST.giao,ST.bg,ST.tt].includes(o.st)?`<button class="btn sm gh" data-x="toi" data-c="${c}" style="width:100%;margin-top:8px">🛵 Báo khách: thợ đang tới</button>`:'';
+ const camon=ph&&o.st===ST.xong?`<button class="btn sm" data-x="camon" data-c="${c}" style="width:100%;margin-top:8px">💌 Cảm ơn khách + xin đánh giá (hoàn 5%)</button>`:'';
+ const main=(na?`${na.b}<p class="hint">${na.h}</p>${na.s||''}`:'')+toi+camon+back;
  const lienhe=`<div class="btns full" style="margin:14px 0 10px">${ph?`<a class="btn gh" href="tel:${esc(ph)}">📞 Gọi</a><a class="btn gh" href="https://zalo.me/${esc(ph)}" target="_blank" rel="noopener">Zalo</a>`:''}${mu?`<a class="btn gh" href="${esc(mu)}" target="_blank" rel="noopener">🧭 Bản đồ</a>`:''}</div>`;
- const info=`<div class="card kv"><span>Mã đơn</span><b>${c}<button class="cp" data-cp="${c}">Copy</button></b>${o.kh?`<span>Mã khách</span><b>${esc(o.kh)}<button class="cp" data-cp="${esc(o.kh)}">Copy</button></b>`:''}<span>Khách</span><b>${esc(o.name)}</b><span>Việc</span><b>${esc(o.items||o.pkg||'Chưa chọn')}</b>${where(o)?`<span>Địa chỉ</span><b>${esc(where(o))}</b>`:''}${o.km!=null?`<span>Đi lại</span><b>~${esc(o.km)} km · ${o.travel?vnd(o.travel):'miễn phí'}</b>`:''}${o.note?`<span>Khách ghi</span><b>${esc(o.note.split(' | ')[0])}</b>`:''}${o.hen?`<span>Hẹn làm</span><b>⏰ ${esc(o.hen)}</b>`:''}<span>Thợ</span><b>${o.tho.length?esc(tnames(o.tho)):'Chưa giao'}</b>${o.by?`<span>Người thu</span><b>${esc(tname(o.by))}</b>`:''}${o.nTruoc||o.nSau?`<span>Ảnh</span><b>${o.nTruoc} trước · ${o.nSau} sau${W.chu?' '+o.anhTruoc.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="cp">T${i+1}</a>`).join('')+o.anhSau.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="cp">S${i+1}</a>`).join(''):''}</b>`:''}${o.quote?`<span>Đã báo</span><b>${vnd(o.quote)}</b>`:''}${o.paid?`<span>Đã thu</span><b style="color:var(--grn)">${vnd(o.paid)}</b>`:''}</div>`;
+ const info=`<div class="card kv"><span>Mã đơn</span><b>${c}<button class="cp" data-cp="${c}">Copy</button></b>${o.kh?`<span>Mã khách</span><b>${esc(o.kh)}<button class="cp" data-cp="${esc(o.kh)}">Copy</button></b>`:''}<span>Khách</span><b>${esc(o.name)}</b><span>Việc</span><b>${esc(o.items||o.pkg||'Chưa chọn')}</b>${where(o)?`<span>Địa chỉ</span><b>${esc(where(o))}</b>`:''}${o.km!=null?`<span>Đi lại</span><b>~${esc(o.km)} km · ${o.travel?vnd(o.travel):'miễn phí'}</b>`:''}${o.note?`<span>Khách ghi</span><b>${esc(o.note.split(' | ')[0])}</b>`:''}${o.hen?`<span>Hẹn làm</span><b class="${late(o)?'late-t':''}">⏰ ${esc(o.hen)}${late(o)?' (trễ)':''}</b>`:''}${o.refund?`<span>Đã hoàn khách</span><b>${vnd(o.refund)}</b>`:''}<span>Thợ</span><b>${o.tho.length?esc(tnames(o.tho)):'Chưa giao'}</b>${o.by?`<span>Người thu</span><b>${esc(tname(o.by))}</b>`:''}${o.nTruoc||o.nSau?`<span>Ảnh</span><b>${o.nTruoc} trước · ${o.nSau} sau${W.chu?' '+o.anhTruoc.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="cp">T${i+1}</a>`).join('')+o.anhSau.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" class="cp">S${i+1}</a>`).join(''):''}</b>`:''}${o.quote?`<span>Đã báo</span><b>${vnd(o.quote)}</b>`:''}${o.paid?`<span>Đã thu</span><b style="color:var(--grn)">${vnd(o.paid)}</b>`:''}</div>`;
  const hh=W.chu&&o.paid&&o.st!==ST.huy?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>💰 Hoa hồng đơn này</b><div class="empty" style="padding:0">${hasSplit(o)?'Chủ chia tay: '+esc(o.split.map(z=>(z.ma?tname(z.ma):z.n)+' '+z.pct+'%').join(', ')):'Tự động theo % từng thợ'}</div></div><button class="btn sm gh" data-x="split" data-c="${c}">Chia lại</button></div></div>`:'';
  const bg=o.detail?`<details class="more"><summary>Xem chi tiết báo giá</summary><pre class="msg">${esc(o.detail)}</pre></details>`:'';
  const more=`<details class="more"><summary>Thêm: hẹn giờ, ${W.chu?'đổi thợ, phí đi lại, ':''}ghi chú${W.chu?', huỷ':''}</summary><div class="btns full" style="margin-bottom:10px">${can?`<button class="btn sm gh" data-x="hen" data-c="${c}">⏰ Hẹn giờ</button>`:''}${can&&W.chu&&o.st!==ST.moi?`<button class="btn sm gh" data-x="giao" data-c="${c}">Đổi / thêm thợ</button>`:''}${can&&o.quote&&o.st!==ST.giao?`<button class="btn sm gh" data-x="bao" data-c="${c}">Báo giá lại</button>`:''}${can&&!o.paid&&o.st!==ST.bg&&o.st!==ST.moi?`<button class="btn sm gh" data-x="thu" data-c="${c}">Đã nhận tiền</button>`:''}</div>
@@ -330,6 +336,46 @@ async function sendQ(e){const t=qTotal();if(t.total<=0)return toast('Chưa có s
   const zc=$('#zchu');if(zc)zc.onclick=()=>{copy(r.msg);setTimeout(()=>{location.href='https://zalo.me/'+ZALO_CHU},300)};
   $('#qnext').onclick=()=>detail(c)}catch(er){}}
 
+/* ---------- thêm đơn tay, báo khách, cảm ơn ---------- */
+const HOTLINE='0333 253 342';
+const NGUON=['Gọi điện','Zalo','Facebook','TikTok','Người quen','Khác'];
+let AD=null;
+function addView(){if(!AD)AD={src:'Gọi điện',pkg:'sua',items:[]};const grp=AD.pkg==='nc'?PR.filter(p=>/nhân công/i.test(p.g)):AD.pkg==='sua'?PR.filter(p=>/sửa/i.test(p.g)):[];
+ openSh(`${hd('Thêm đơn mới')}<div class="sec">Khách tới từ đâu</div><div class="chips">${NGUON.map(n=>`<button class="chip ${AD.src===n?'on':''}" data-asrc="${n}">${n}</button>`).join('')}</div>
+ <div class="two" style="margin-top:12px"><input id="an" placeholder="Tên khách" value="${esc(AD.name||'')}" autocomplete="off"><input id="ap" type="tel" inputmode="tel" placeholder="Số điện thoại" value="${esc(AD.phone||'')}"></div>
+ <div class="sec" style="margin-top:12px">Gói</div><div class="chips">${[['sua','Sửa chữa'],['nc','Nhân công'],['tv','Cần tư vấn']].map(([k,l])=>`<button class="chip ${AD.pkg===k?'on':''}" data-apk="${k}">${l}</button>`).join('')}</div>
+ ${grp.length?`<div class="sec" style="margin-top:12px">Việc cần làm (bấm chọn)</div><div class="chips">${grp.map(p=>`<button class="chip ${AD.items.includes(p.n)?'on':''}" data-ait="${esc(p.n)}">${esc(p.n)}</button>`).join('')}</div>`:''}
+ <input id="ax" placeholder="Việc khác (gõ thêm nếu không có ở trên)" value="${esc(AD.extra||'')}" style="margin-top:10px">
+ <input id="aa" placeholder="Địa chỉ" value="${esc(AD.addr||'')}" style="margin-top:10px">
+ <div class="two" style="margin-top:10px;align-items:center"><span class="empty">Phí đi lại</span><label class="pk" style="min-width:0"><input id="at" inputmode="decimal" placeholder="0" value="${esc(AD.travel||'')}" style="width:100%;min-width:0"><span>k</span></label></div>
+ <textarea id="ag" rows="2" placeholder="Ghi chú (vd: khách muốn tới lúc 5h chiều)" style="margin-top:10px">${esc(AD.note||'')}</textarea>
+ <button class="btn big" id="aok" style="margin-top:12px">Tạo đơn</button>`)}
+function adSave(){const v=id=>{const e=$('#'+id);return e?e.value:''};AD.name=v('an');AD.phone=v('ap');AD.extra=v('ax');AD.addr=v('aa');AD.travel=v('at');AD.note=v('ag')}
+const etaTxt=n=>{const d=new Date(Date.now()+n*60000);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
+function toiMsg(o,n){const T=o.tho.map(ma=>{const t=THO.find(x=>x.ma===ma);return t?t.ten+(t.phone?' ('+t.phone+')':''):ma});
+ return `[TonGia Services] Chào anh/chị ${o.name}, ${T.length?'thợ '+T.join(', '):'thợ TonGia'} đang trên đường tới, dự kiến khoảng ${etaTxt(n)} (tầm ${n} phút nữa).\nCó gì anh/chị gọi ${T.length?'thợ hoặc ':''}hotline ${HOTLINE} nha. Mã đơn: ${o.code}.`}
+function camonMsg(o){const h=Math.round((o.paid||0)*0.05),T=o.tho.length?tnames(o.tho):'TonGia';
+ return `[TonGia Services] Cảm ơn anh/chị ${o.name} đã tin dùng TonGia! 🙏\n\nBIÊN NHẬN THANH TOÁN – Đơn ${o.code}\nNgày: ${o.pAt||''}\n${o.detail?o.detail.replace(/\nTỔNG:.*$/,'')+'\n':''}Đã thanh toán: ${vnd(o.paid||0)}\nThợ thực hiện: ${T}\n\n🎁 HOÀN 5% (${vnd(h)}) khi anh/chị:\n1. Đánh giá TonGia tại: ${WEB}#danh-gia\n2. Gửi vài ảnh thực tế sau khi làm qua Zalo này.\nTonGia chuyển lại ${vnd(h)} ngay khi nhận được.\n\nCần bảo hành hay sửa gì thêm cứ gọi ${HOTLINE}.`}
+function msgSheet(title,msg,o,extra,top){openSh(`${hd(title)}${top||''}<pre class="msg">${esc(msg)}</pre><div class="btns full"><button class="btn" id="mz">Gửi Zalo khách</button><button class="btn gh" id="mc">Copy tin</button></div><p class="hint" style="text-align:left">Bấm “Gửi Zalo khách”: app copy sẵn tin rồi mở Zalo, mày chỉ cần dán vào khung chat rồi gửi.</p>${extra||''}<button class="btn sm gh" data-o="${esc(o.code)}" style="width:100%;margin-top:8px">← Về đơn</button>`);
+ $('#mc').onclick=()=>copy(msg);$('#mz').onclick=()=>{copy(msg);setTimeout(()=>{location.href='https://zalo.me/'+o.phone},300)}}
+function toiView(o,n){const m=toiMsg(o,n);msgSheet('Báo khách: thợ đang tới',m,o,'',`<div class="sec">Bao lâu nữa tới?</div><div class="chips" style="margin-bottom:10px">${[10,15,20,30,45,60].map(k=>`<button class="chip ${k===n?'on':''}" data-eta="${k}" data-c="${esc(o.code)}">${k} phút</button>`).join('')}</div>`)}
+function camonView(o){const h=Math.round((o.paid||0)*0.05);msgSheet('Cảm ơn + xin đánh giá',camonMsg(o),o,W.chu?(o.refund?`<div class="card" style="border-color:var(--grn)"><b style="color:var(--grn)">✓ Đã hoàn khách ${vnd(o.refund)}</b><button class="btn sm gh" data-rf="" data-c="${esc(o.code)}" style="margin-left:8px">Bỏ ghi hoàn</button></div>`:`<button class="btn gh" data-rf="${h}" data-c="${esc(o.code)}" style="width:100%">Khách đánh giá rồi: ghi đã hoàn ${vnd(h)}</button>`):'')}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-x="add"],[data-x="toi"],[data-x="camon"],[data-asrc],[data-apk],[data-ait],#aok,[data-eta],[data-rf]');if(!b)return;e.stopImmediatePropagation();
+ const d=b.dataset,o=d.c?findO(d.c):null;
+ if(d.x==='add'){AD=null;addView();return}
+ if(d.asrc){adSave();AD.src=d.asrc;addView();return}
+ if(d.apk){adSave();if(AD.pkg!==d.apk)AD.items=[];AD.pkg=d.apk;addView();return}
+ if(d.ait!=null){adSave();const i=AD.items.indexOf(d.ait);i>=0?AD.items.splice(i,1):AD.items.push(d.ait);addView();return}
+ if(b.id==='aok'){adSave();const items=AD.items.slice();if(AD.extra.trim())items.push(AD.extra.trim());
+  if(!AD.name.trim())return toast('Nhập tên khách');if(AD.phone.replace(/\D/g,'').length<9)return toast('Số điện thoại chưa đủ');
+  try{const r=await run(b,call('addOrder',{src:AD.src,name:AD.name.trim(),phone:AD.phone,pkg:AD.pkg,items,addr:AD.addr.trim(),travel:AD.travel.trim()===''?'':k2d(AD.travel),note:AD.note.trim()}));
+   AD=null;ORD.unshift(norm(r.order));tab='moi';render();toast('Đã tạo đơn '+r.code);detail(r.code)}catch(er){}return}
+ if(!o)return;
+ if(d.x==='toi'){toiView(o,20);return}
+ if(d.eta){toiView(o,+d.eta);return}
+ if(d.x==='camon'){camonView(o);return}
+ if(d.rf!=null){try{await run(b,call('refund',{code:o.code,amount:d.rf}));toast(d.rf?'Đã ghi hoàn '+vnd(+d.rf):'Đã bỏ ghi hoàn');camonView(findO(o.code))}catch(er){}}},true);
+
 /* ---------- chia hoa hồng 1 đơn (chủ) ---------- */
 let SP=null;
 function splitView(code){const o=findO(code);SP={code,L:hasSplit(o)?o.split.map(z=>({ma:z.ma||'',n:z.n||'',pct:String(z.pct)})):o.tho.map(ma=>({ma,n:'',pct:String(Math.round(rateOf(ma)/o.tho.length*100)/100)}))};drawSp()}
@@ -394,7 +440,7 @@ function donut(title,rows,fmt){const tot=rows.reduce((s,r)=>s+r.v,0);if(!tot)ret
  return `<div class="card"><b>${title}</b><div class="donut" style="margin-top:8px"><svg viewBox="0 0 42 42" role="img" aria-label="${title}">${arcs}<text x="21" y="22.5" text-anchor="middle" font-size="5" font-weight="800" fill="currentColor">${esc(fmt(tot))}</text></svg><div class="leg">${rows.map((r,i)=>`<div><i style="background:${COL[i%COL.length]}"></i>${esc(r.n)}: <b>${esc(fmt(r.v))}</b> (${Math.round(r.v/tot*100)}%)</div>`).join('')}</div></div></div>`}
 function reportView(){const now=new Date(),ms=[];for(let i=0;i<6;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push(('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear())}if(!BCM)BCM=ms[0];
  const paid=ORD.filter(o=>o.paid&&o.st!==ST.huy&&mKey(o.pAt)===BCM),done=paid.filter(o=>o.st===ST.xong);
- const thu=paid.reduce((s,o)=>s+o.paid,0),hh=done.reduce((s,o)=>s+commOf(o),0);
+ const thu=paid.reduce((s,o)=>s+o.paid,0),hh=done.reduce((s,o)=>s+commOf(o),0),hoan=paid.reduce((s,o)=>s+(o.refund||0),0);
  const P={};const get=(ma,nm)=>P[ma]=P[ma]||{n:nm||tname(ma),jobs:0,money:0,coll:0,comm:0};
  done.forEach(o=>{const D=doers(o);D.forEach(ma=>{const x=get(ma);x.jobs+=1;x.money+=o.paid/D.length;x.comm+=share(o,ma)});outsiders(o).forEach(z=>{const x=get('X:'+z.n,z.n+' (ngoài)');x.jobs+=1;x.comm+=Math.round(o.paid*z.pct/100)})});
  paid.forEach(o=>{get(o.by||doers(o)[0]).coll+=o.paid});
@@ -402,7 +448,7 @@ function reportView(){const now=new Date(),ms=[];for(let i=0;i<6;i++){const d=ne
  const short=n=>n>=1e6?(Math.round(n/1e5)/10+'tr'):Math.round(n/1000)+'k';
  return `<div class="chips" style="margin-bottom:12px">${ms.map(m=>`<button class="chip ${m===BCM?'on':''}" data-bm="${m}">T${+m.slice(0,2)}${m.slice(2)===('/'+now.getFullYear())?'':m.slice(2)}</button>`).join('')}</div>
  <div class="stats"><div class="stat hot"><b>${short(thu)}</b><span>Đã thu</span></div><div class="stat"><b>${done.length}</b><span>Đơn xong</span></div><div class="stat"><b>${short(hh)}</b><span>Hoa hồng thợ</span></div></div>
- <div class="card kv"><span>Tổng thu</span><b>${vnd(thu)}</b><span>Hoa hồng thợ</span><b>−${vnd(hh)}</b><span>Còn lại</span><b style="color:var(--grn)">${vnd(thu-hh)}</b></div>
+ <div class="card kv"><span>Tổng thu</span><b>${vnd(thu)}</b><span>Hoa hồng thợ</span><b>−${vnd(hh)}</b>${hoan?`<span>Hoàn khách 5%</span><b>−${vnd(hoan)}</b>`:''}<span>Còn lại</span><b style="color:var(--grn)">${vnd(thu-hh-hoan)}</b></div>
  ${donut('Tiền làm ra theo thợ',L.map(x=>({n:x.n,v:Math.round(x.money)})),short)}
  ${donut('Số đơn làm theo thợ',L.map(x=>({n:x.n,v:x.jobs})),v=>String(v))}
  <div class="card"><b>Năng suất từng người</b><table class="tb" style="margin-top:6px"><tr><th>Người</th><th>Đơn</th><th>Làm ra</th><th>Tự thu</th><th>Hoa hồng</th></tr>${L.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.jobs}</td><td>${short(x.money)}</td><td>${short(x.coll)}</td><td>${x.n==='Chủ'?'–':vnd(Math.round(x.comm))}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Chưa có đơn</td></tr>'}</table><div class="empty" style="padding:6px 0 0">Mỗi thợ lấy % riêng trên phần của mình; đơn nhiều thợ thì tiền chia đều theo đầu người. “Tự thu” là tiền người đó bấm đã nhận.</div></div>
