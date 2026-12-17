@@ -127,7 +127,7 @@ details.more[open]{padding-bottom:12px}
 .donut{display:flex;gap:14px;align-items:center}.donut svg{width:120px;height:120px;flex:none}.leg{font-size:14px;display:grid;gap:4px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{padding:7px 4px;border-top:1px solid var(--line);text-align:right}.tb th:first-child,.tb td:first-child{text-align:left}.tb th{color:var(--mut);font-weight:600;border-top:0}
 .cp{font-size:12px;font-weight:700;color:var(--bl);margin-left:6px;padding:2px 8px;border-radius:8px;background:var(--soft)}
-.tk{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px;font-weight:700;width:100%}.tk.on{border-color:var(--pu);background:var(--soft)}.tk i{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;color:#fff}.tk.on i{background:var(--pu);border-color:var(--pu)}
+.tk{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px;font-weight:700;width:100%}.tk.on{border-color:var(--pu);background:var(--soft)}.tk i{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;color:transparent}.tk.on i{background:var(--pu);border-color:var(--pu);color:#fff}
 .pk{display:flex;align-items:center;gap:4px}.pk input{width:84px;min-height:38px;text-align:right;padding:0 8px}.pk span{color:var(--mut);font-weight:700}
 </style>
 </head>
@@ -176,7 +176,7 @@ const cau=()=>CAU[Math.floor(Math.random()*CAU.length)];
 function loginView(msg){$('#app').innerHTML=`<div class="login"><form id="lf" style="width:100%;max-width:340px"><div class="logo">T</div><h2>TonGia Thợ</h2><p>Nhập mã 6 số</p><input class="pin-in" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" required pattern="[0-9]{6}" aria-label="Mã 6 số"><label class="tg" style="justify-content:center;color:#bbb;margin-bottom:12px"><input type="checkbox" id="rem" checked> Nhớ mã trên máy này</label><button class="btn" style="width:100%" id="lb">Vào</button><div class="err" id="le">${esc(msg||'')}</div></form></div>`;
  const i=$('#pin');i.focus();$('#lf').onsubmit=async e=>{e.preventDefault();PIN=i.value.trim();$('#lb').disabled=true;$('#le').textContent='Đang vào…';
  const rem=$('#rem').checked;try{await load();if(rem){try{localStorage.setItem('tgPin',PIN)}catch(x){}}}catch(x){if(x.message!=='pin'&&$('#le')){$('#le').textContent=x.message||'Lỗi mạng, thử lại';$('#lb').disabled=false}}}}
-function logout(msg){PIN='';W=null;try{localStorage.removeItem('tgPin')}catch(e){}closeSh();loginView(msg)}
+function logout(msg){PIN='';W=null;tab='moi';ORD=[];THO=[];seen=null;BCM='';try{localStorage.removeItem('tgPin')}catch(e){}closeSh();loginView(msg)}
 
 /* ---------- tải dữ liệu ---------- */
 async function load(silent){if(busy)return;busy=true;try{const r=await call('load');W=r.who;PR=r.prices||[];THO=r.thos||[];WEB=r.web||'';URL=r.url||'';RATE=r.rate!=null?+r.rate:5;
@@ -188,7 +188,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&W)load(tr
 
 const ICO={bc:'<path d="M12 3v9h9A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',moi:'<path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/>',lam:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',xong:'<path d="M4 12l5 5L20 6"/>',tho:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>'};
 function tabs(){return W.chu?[['moi','Đơn mới'],['lam','Đang làm'],['xong','Xong'],['bc','Báo cáo'],['tho','Thợ']]:[['lam','Việc của tôi'],['xong','Đã xong']]}
-function shell(){if(!W.chu&&tab==='moi')tab='lam';$('#app').innerHTML=`<header class="top"><div class="logo">T</div><h1>TonGia Thợ<small>${esc(W.ten)}${W.chu?' · Chủ':''}</small></h1><button class="ib" id="rf" aria-label="Tải lại">↻</button><button class="ib" id="mn" aria-label="Thêm">⋯</button></header><main id="main"></main><nav><div id="nav"></div></nav>`;
+function shell(){if(!tabs().some(t=>t[0]===tab))tab=W.chu?'moi':'lam';$('#app').innerHTML=`<header class="top"><div class="logo">T</div><h1>TonGia Thợ<small>${esc(W.ten)}${W.chu?' · Chủ':''}</small></h1><button class="ib" id="rf" aria-label="Tải lại">↻</button><button class="ib" id="mn" aria-label="Thêm">⋯</button></header><main id="main"></main><nav><div id="nav"></div></nav>`;
  $('#rf').onclick=()=>{toast('Đang tải lại…');load().catch(e=>toast(e.message))};$('#mn').onclick=menu;
  $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;render();scrollTo(0,0)}}}
 function count(t){return ORD.filter(o=>t==='moi'?o.st===ST.moi:t==='lam'?(W.chu?DOING.includes(o.st):!DONE.includes(o.st)):DONE.includes(o.st)).length}
@@ -335,17 +335,15 @@ let SP=null;
 function splitView(code){const o=findO(code);SP={code,L:hasSplit(o)?o.split.map(z=>({ma:z.ma||'',n:z.n||'',pct:String(z.pct)})):o.tho.map(ma=>({ma,n:'',pct:String(Math.round(rateOf(ma)/o.tho.length*100)/100)}))};drawSp()}
 function drawSp(){const o=findO(SP.code),tot=SP.L.reduce((s,z)=>s+(parseFloat(String(z.pct).replace(',','.'))||0),0);
  openSh(`${hd('Chia hoa hồng '+esc(SP.code))}<div class="empty" style="margin-top:-8px">Tiền đơn đã thu: <b>${vnd(o.paid)}</b>. Phần trăm tính trên tổng tiền đơn.</div>
- <div class="card" style="margin-top:8px">${SP.L.map((z,i)=>`<div class="ln ln3">${z.ma?`<div><div class="nm">${esc(tname(z.ma))}</div><small>Thợ ${esc(z.ma)}</small></div>`:`<input data-sn="${i}" value="${esc(z.n)}" placeholder="Tên người ngoài">`}<label class="pk"><input data-sp="${i}" inputmode="decimal" value="${esc(z.pct)}" placeholder="0"><span>%</span></label><button class="ib" data-sd="${i}" aria-label="Bỏ dòng" style="color:var(--mut)">✕</button><small data-sv="${i}" style="grid-column:1/-1;margin-top:-4px">= ${vnd(o.paid*(parseFloat(String(z.pct).replace(',','.'))||0)/100)}</small></div>`).join('')||'<div class="empty">Chưa có ai.</div>'}</div>
- <div class="chips"><button class="chip" id="spo">+ Người ngoài công ty</button>${THO.filter(t=>!SP.L.some(z=>z.ma===t.ma)).map(t=>`<button class="chip" data-sa="${esc(t.ma)}">+ ${esc(t.ten)}</button>`).join('')}</div>
+ <div class="card" style="margin-top:8px">${SP.L.map((z,i)=>`<div class="ln ln3"><div><div class="nm">${esc(z.ma?tname(z.ma):z.n)}</div><small>${z.ma?'Thợ '+esc(z.ma):''}</small></div><label class="pk"><input data-sp="${i}" inputmode="decimal" value="${esc(z.pct)}" placeholder="0"><span>%</span></label><button class="ib" data-sd="${i}" aria-label="Bỏ dòng" style="color:var(--mut)">✕</button><small data-sv="${i}" style="grid-column:1/-1;margin-top:-4px">= ${vnd(o.paid*(parseFloat(String(z.pct).replace(',','.'))||0)/100)}</small></div>`).join('')||'<div class="empty">Chưa có ai.</div>'}</div>
+ <div class="chips">${THO.filter(t=>!SP.L.some(z=>z.ma===t.ma)).map(t=>`<button class="chip" data-sa="${esc(t.ma)}">+ ${esc(t.ten)}</button>`).join('')}</div>
  <div class="tot"><span>Tổng chia</span><span id="spt">${Math.round(tot*100)/100}% = ${vnd(o.paid*tot/100)}</span></div>
  <button class="btn big" id="spok">Lưu cách chia</button>${hasSplit(o)?'<button class="btn sm gh" id="spclr" style="width:100%;margin-top:8px">Bỏ chia tay, về tự động theo % từng thợ</button>':''}`);
  $('#pan').oninput=e=>{const d=e.target.dataset;if(d.sp!=null){SP.L[d.sp].pct=e.target.value;const v=parseFloat(String(e.target.value).replace(',','.'))||0;$(`[data-sv="${d.sp}"]`).textContent='= '+vnd(o.paid*v/100);const t=SP.L.reduce((s,z)=>s+(parseFloat(String(z.pct).replace(',','.'))||0),0);$('#spt').textContent=Math.round(t*100)/100+'% = '+vnd(o.paid*t/100)}else if(d.sn!=null)SP.L[d.sn].n=e.target.value}}
-document.addEventListener('click',async e=>{if(!SP||!$('#spok'))return;const b=e.target.closest('#spo,[data-sa],[data-sd],#spok,#spclr');if(!b)return;
- if(b.id==='spo'){SP.L.push({ma:'',n:'',pct:''});drawSp();const n=document.querySelector(`[data-sn="${SP.L.length-1}"]`);n&&n.focus();return}
+document.addEventListener('click',async e=>{if(!SP||!$('#spok'))return;const b=e.target.closest('[data-sa],[data-sd],#spok,#spclr');if(!b)return;
  if(b.dataset.sa){SP.L.push({ma:b.dataset.sa,n:'',pct:String(rateOf(b.dataset.sa))});drawSp();return}
  if(b.dataset.sd!=null){SP.L.splice(+b.dataset.sd,1);drawSp();return}
  const c=SP.code,list=b.id==='spclr'?[]:SP.L.map(z=>({ma:z.ma||undefined,n:z.ma?'':z.n.trim(),pct:z.pct||0}));
- if(list.some(z=>!z.ma&&!z.n))return toast('Nhập tên người ngoài');
  try{await run(b,call('split',{code:c,list}));SP=null;toast(list.length?'Đã lưu cách chia':'Về tự động');detail(c)}catch(er){}});
 
 /* ---------- thợ ---------- */
