@@ -741,10 +741,14 @@ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').ca
 </script>
 
 
+
+
 <style id="hieu-ung-tho">/* Hiệu ứng v3 - 18/12/2026 */
 /* ===== Lớp hiệu ứng app thợ v3 (nhẹ, mượt, không đụng logic) ===== */
 :root{--sp:cubic-bezier(.34,1.56,.64,1);--em:cubic-bezier(.22,1,.36,1)}
-html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+html{-webkit-tap-highlight-color:transparent}
+/* không cho gì tràn ngang: tràn là cả trang bị thu nhỏ/xô lệch trên điện thoại */
+html,body,#app{overflow-x:clip}
 .card.o,.rw{contain:layout paint}
 
 /* Gợn sóng khi chạm */
@@ -752,7 +756,7 @@ html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
 .card .gon,.rw .gon,.seg .gon,.ln .gon,.btn.gh .gon,.btn.sm .gon{background:rgba(255,64,129,.16)}
 @keyframes gon{to{transform:scale(4);opacity:0}}
 /* Nhấn: lún xuống rồi bật lại kiểu lò xo */
-.btn,.card.o,.rw,.seg button,.chip,nav button,.ib{transition:transform .4s var(--sp),background-color .25s,opacity .25s}
+.btn,.card.o,.rw,.seg button,.chip,.ib{transition:transform .4s var(--sp),background-color .25s,opacity .25s}
 .btn:active,.card.o:active,.rw:active,.chip:active,.seg button:active{transform:scale(.96);transition-duration:.12s}
 .ib:active{transform:scale(.82);transition-duration:.12s}
 /* Nút đang lưu: vệt sọc chạy thay vì đứng im */
@@ -910,8 +914,9 @@ html.vt-on #main.sl-l,html.vt-on #main.sl-r,html.vt-on #main.view,html.vt-on .pa
     var nav=Q('nav'),on=Q('#nav button.on');
     if(nav&&on){
       if(!vien||!vien.isConnected){vien=document.createElement('span');vien.className='vien';nav.insertBefore(vien,nav.firstChild)}
-      var nr=nav.getBoundingClientRect(),br=on.getBoundingClientRect();
-      vien.style.width=br.width+'px';vien.style.transform='translateX('+(br.left-nr.left)+'px)';
+      /* đo theo bố cục (không bị ảnh hưởng khi nút đang nhún) để viên hồng luôn nằm đúng giữa chữ */
+      var nd=Q('#nav'),x=(nd?nd.offsetLeft:0)+on.offsetLeft;
+      vien.style.width=on.offsetWidth+'px';vien.style.transform='translateX('+x+'px)';
     }
     var m=Q('#main');
     if(m){
