@@ -743,6 +743,7 @@ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').ca
 
 
 
+
 <style id="hieu-ung-tho">/* Hiệu ứng v3 - 18/12/2026 */
 /* ===== Lớp hiệu ứng app thợ v3 (nhẹ, mượt, không đụng logic) ===== */
 :root{--sp:cubic-bezier(.34,1.56,.64,1);--em:cubic-bezier(.22,1,.36,1)}
@@ -915,7 +916,7 @@ html.vt-on #main.sl-l,html.vt-on #main.sl-r,html.vt-on #main.view,html.vt-on .pa
     if(nav&&on){
       if(!vien||!vien.isConnected){vien=document.createElement('span');vien.className='vien';nav.insertBefore(vien,nav.firstChild)}
       /* đo theo bố cục (không bị ảnh hưởng khi nút đang nhún) để viên hồng luôn nằm đúng giữa chữ */
-      var nd=Q('#nav'),x=(nd?nd.offsetLeft:0)+on.offsetLeft;
+      var nd=Q('#nav'),x=(nd?nd.getBoundingClientRect().left-nav.getBoundingClientRect().left:0)+on.offsetLeft;
       vien.style.width=on.offsetWidth+'px';vien.style.transform='translateX('+x+'px)';
     }
     var m=Q('#main');
@@ -931,6 +932,9 @@ html.vt-on #main.sl-l,html.vt-on #main.sl-r,html.vt-on #main.view,html.vt-on .pa
     var t0=null;(function f(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/700);p=1-Math.pow(1-p,3);b.textContent=mm[1]+Math.round(to*p).toLocaleString('vi-VN')+mm[3];if(p<1)requestAnimationFrame(f)})(performance.now());
   }
   var mo=new MutationObserver(function(){giuYen();if(!hen)hen=requestAnimationFrame(moiKhung)});
+  /* đo lại viên hồng sau khi mọi thứ đã yên vị */
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#nav [data-t]')){setTimeout(moiKhung,350);setTimeout(moiKhung,800)}});
+  setTimeout(moiKhung,600);setTimeout(moiKhung,1500);
   function batDau(){var a=Q('#app');if(a)mo.observe(a,{childList:true,subtree:true});moiKhung()}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',batDau);else batDau();
   addEventListener('resize',function(){if(!hen)hen=requestAnimationFrame(moiKhung)});
