@@ -235,8 +235,10 @@ function go(t){if(t===tab){scrollTo({top:0,behavior:'smooth'});return}const T=ta
 /* đơn xong đã xem (chủ) */
 const seenX=()=>{try{const v=localStorage.getItem('tgSeenX_'+W.ma);if(v)return new Set(JSON.parse(v))}catch(e){}const s=new Set(ORD.filter(o=>o.st===ST.xong).map(o=>o.code));saveX(s);return s};
 const saveX=s=>{try{localStorage.setItem('tgSeenX_'+W.ma,JSON.stringify([...s].slice(-800)))}catch(e){}};
-const pkgKey=o=>/nhân công/i.test(o.pkg)?'nc':/tư vấn/i.test(o.pkg)?'tv':'sua';
-const SEGS=[['all','Tất cả'],['sua','Sửa chữa'],['nc','Nhân công'],['tv','Tư vấn']];
+const laVV=s=>/nhân công|việc vặt/i.test(String(s||''));
+const DK_VV=['Phạm vi: TonGia làm đúng các việc ghi trong báo giá này.','Cần thêm việc: nhắn TonGia trước để báo giá thêm, thợ không tự nhận việc ngoài.','Thợ do TonGia sắp xếp và quản lý.','Không nhận: giữ tiền, trông giữ tài sản, việc nguy hiểm ngoài báo giá.','Phụ quán theo ca: tối đa 3 ngày/lần, 2 lần/tháng mỗi địa chỉ.'];
+const pkgKey=o=>laVV(o.pkg)?'nc':/tư vấn/i.test(o.pkg)?'tv':'sua';
+const SEGS=[['all','Tất cả'],['sua','Sửa chữa'],['nc','Việc vặt'],['tv','Tư vấn']];
 const NEWT=[ST.giao,ST.bg,ST.tt];
 function listOf(t){return ORD.filter(o=>t==='moi'?(W.chu?o.st===ST.moi:NEWT.includes(o.st)):t==='lam'?(W.chu?DOING.includes(o.st):o.st===ST.lam):DONE.includes(o.st))}
 const sortJobs=L=>L.sort((a,b)=>{const la=late(a),lb=late(b);if(la!==lb)return lb-la;const ha=henD(a.hen),hb=henD(b.hen);if(ha&&hb)return ha-hb;if(ha||hb)return ha?-1:1;return (pD(b.time)||0)-(pD(a.time)||0)});
@@ -289,7 +291,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)
 
 /* ---------- chi tiết đơn ---------- */
 const findO=c=>ORD.find(o=>o.code===c);
-const norm=o=>(o.tho=Array.isArray(o.tho)?o.tho:(o.tho?String(o.tho).split(','):[]),o.nTruoc=o.nTruoc||0,o.nSau=o.nSau||0,o.anhTruoc=o.anhTruoc||[],o.anhSau=o.anhSau||[],o.split=o.split||[],o);
+const norm=o=>(o.pkg=laVV(o.pkg)?'Việc vặt, bốc xếp trọn gói':o.pkg,o.tho=Array.isArray(o.tho)?o.tho:(o.tho?String(o.tho).split(','):[]),o.nTruoc=o.nTruoc||0,o.nSau=o.nSau||0,o.anhTruoc=o.anhTruoc||[],o.anhSau=o.anhSau||[],o.split=o.split||[],o);
 function put(o){norm(o);const i=ORD.findIndex(x=>x.code===o.code);if(i>=0)ORD[i]=o;render()}
 /* ---------- chi tiết đơn: mỗi bước 1 nút lớn ---------- */
 let GCODE='';
@@ -360,7 +362,7 @@ $('#phf').addEventListener('change',async e=>{const f=e.target.files&&e.target.f
  if(o){if(k==='sau')o.nSau=(o.nSau||0)+1;else o.nTruoc=(o.nTruoc||0)+1}detail(c);toast('Đã chụp, ảnh đang lưu ngầm');
  const p=call('photo',{code:c,kind:k,data}).then(r=>{if(r.order){const n=findO(c);r.order.nTruoc=Math.max(r.order.nTruoc,n?n.nTruoc:0);r.order.nSau=Math.max(r.order.nSau,n?n.nSau:0);Object.assign(n||{},norm(r.order))}},er=>{const n=findO(c);if(n){if(k==='sau')n.nSau--;else n.nTruoc--}toast('Lưu ảnh lỗi, chụp lại giúp nhé');if($('#pan'))detail(c);throw er});
  (PEND[c]=PEND[c]||[]).push(p);p.finally(()=>{PEND[c]=(PEND[c]||[]).filter(x=>x!==p)}).catch(()=>{})});
-function msgFor(o,detailText){return ['[TonGia Services] Báo giá đơn '+o.code,'Khách: '+o.name,detailText,'','Anh/chị đồng ý thì thanh toán trước, TonGia bắt đầu làm ngay.','Tra cứu đơn: '+WEB+' (nhập mã '+o.code+' và số điện thoại).','Hotline/Zalo: 0333 253 342'].join('\n')}
+function msgFor(o,detailText){return ['[TonGia Services] Báo giá đơn '+o.code,'Khách: '+o.name,detailText,...(laVV(o.pkg)?['',...DK_VV]:[]),'','Anh/chị đồng ý thì thanh toán trước, TonGia bắt đầu làm ngay.','Tra cứu đơn: '+WEB+' (nhập mã '+o.code+' và số điện thoại).','Hotline/Zalo: 0333 253 342'].join('\n')}
 
 /* ---------- báo giá: tự điền sẵn ---------- */
 let QB=null;
@@ -422,10 +424,10 @@ async function sendQ(e,ks){const t=qTotal();if(!ks&&t.total<=0)return toast('Ch�
 const HOTLINE='0333 253 342';
 const NGUON=['Gọi điện','Zalo','Facebook','TikTok','Người quen','Khác'];
 let AD=null;
-function addView(){if(!AD)AD={src:'Gọi điện',pkg:'sua',items:[]};const grp=AD.pkg==='nc'?PR.filter(p=>/nhân công/i.test(p.g)):AD.pkg==='sua'?PR.filter(p=>/sửa/i.test(p.g)):[];
+function addView(){if(!AD)AD={src:'Gọi điện',pkg:'sua',items:[]};const grp=AD.pkg==='nc'?PR.filter(p=>laVV(p.g)):AD.pkg==='sua'?PR.filter(p=>/sửa/i.test(p.g)):[];
  openSh(`${hd('Thêm đơn mới')}<div class="sec">Khách tới từ đâu</div><div class="chips">${NGUON.map(n=>`<button class="chip ${AD.src===n?'on':''}" data-asrc="${n}">${n}</button>`).join('')}</div>
  <div class="two" style="margin-top:12px"><input id="an" placeholder="Tên khách" value="${esc(AD.name||'')}" autocomplete="off"><input id="ap" type="tel" inputmode="tel" placeholder="Số điện thoại" value="${esc(AD.phone||'')}"></div>
- <div class="sec" style="margin-top:12px">Gói</div><div class="chips">${[['sua','Sửa chữa'],['nc','Nhân công'],['tv','Cần tư vấn']].map(([k,l])=>`<button class="chip ${AD.pkg===k?'on':''}" data-apk="${k}">${l}</button>`).join('')}</div>
+ <div class="sec" style="margin-top:12px">Gói</div><div class="chips">${[['sua','Sửa chữa'],['nc','Việc vặt, bốc xếp'],['tv','Cần tư vấn']].map(([k,l])=>`<button class="chip ${AD.pkg===k?'on':''}" data-apk="${k}">${l}</button>`).join('')}</div>
  ${grp.length?`<div class="sec" style="margin-top:12px">Việc cần làm (bấm chọn)</div><div class="chips">${grp.map(p=>`<button class="chip ${AD.items.includes(p.n)?'on':''}" data-ait="${esc(p.n)}">${esc(p.n)}</button>`).join('')}</div>`:''}
  <input id="ax" placeholder="Việc khác (gõ thêm nếu không có ở trên)" value="${esc(AD.extra||'')}" style="margin-top:10px">
  <input id="aa" placeholder="Địa chỉ" value="${esc(AD.addr||'')}" style="margin-top:10px">
@@ -598,7 +600,7 @@ function reportView(){const P=period(PER.k,PER.o),Q=period(PER.k,PER.o-1),A=stat
  const MT=PER.k==='m'?THO.filter(t=>t.on).map(t=>monthTho(t.ma,P.a.getFullYear(),P.a.getMonth())):[],lc=MT.reduce((s,x)=>s+x.lc,0),th=MT.reduce((s,x)=>s+x.thuong,0),con=A.thu-A.hh-A.hoan-lc-th;
  const by={};A.paid.forEach(o=>{const D=doers(o);D.forEach(ma=>{const x=by[ma]=by[ma]||{n:tname(ma),don:0,tien:0,hh:0};x.don++;x.tien+=o.paid/D.length;x.hh+=share(o,ma)})});
  const TL=Object.values(by).sort((a,b)=>b.tien-a.tien);
- const sv={};A.paid.forEach(o=>{const k={sua:'Sửa chữa',nc:'Nhân công',tv:'Tư vấn'}[pkgKey(o)];sv[k]=(sv[k]||0)+o.paid});
+ const sv={};A.paid.forEach(o=>{const k={sua:'Sửa chữa',nc:'Việc vặt',tv:'Tư vấn'}[pkgKey(o)];sv[k]=(sv[k]||0)+o.paid});
  const src={};A.paid.forEach(o=>{src[o.src||'Web']=(src[o.src||'Web']||0)+1});
  const day={};A.paid.forEach(o=>{const k=o.pAt.slice(0,5);day[k]=(day[k]||0)+o.paid});const dk=Object.keys(day).sort((x,y)=>x.split('/').reverse().join('').localeCompare(y.split('/').reverse().join('')));
  const kh={};ORD.forEach(o=>{if(o.kh)kh[o.kh]=(kh[o.kh]||0)+1});const khP=[...new Set(A.paid.map(o=>o.kh).filter(Boolean))],quay=khP.filter(k=>kh[k]>1).length;
@@ -626,7 +628,7 @@ function reportView(){const P=period(PER.k,PER.o),Q=period(PER.k,PER.o-1),A=stat
 function printReport(){const P=period(PER.k,PER.o),A=stats(P),MT=PER.k==='m'?THO.filter(t=>t.on).map(t=>monthTho(t.ma,P.a.getFullYear(),P.a.getMonth())):[],lc=MT.reduce((s,x)=>s+x.lc,0),th=MT.reduce((s,x)=>s+x.thuong,0);
  const cg=A.paid.reduce((s,o)=>s+congOf(o),0),vt=A.paid.reduce((s,o)=>s+(+o.vattu||0),0),dl=A.paid.reduce((s,o)=>s+(+o.travel||0),0);
  const by={};A.paid.forEach(o=>{const D=doers(o);D.forEach(ma=>{const x=by[ma]=by[ma]||{n:tname(ma),don:0,tien:0,hh:0};x.don++;x.tien+=o.paid/D.length;x.hh+=share(o,ma)})});
- const sv={};A.paid.forEach(o=>{const k={sua:'Sửa chữa',nc:'Nhân công',tv:'Tư vấn'}[pkgKey(o)];sv[k]=(sv[k]||0)+o.paid});
+ const sv={};A.paid.forEach(o=>{const k={sua:'Sửa chữa',nc:'Việc vặt',tv:'Tư vấn'}[pkgKey(o)];sv[k]=(sv[k]||0)+o.paid});
  const row=(a,b,c)=>`<tr><td>${a}</td><td class="r">${b}</td>${c!=null?`<td class="r">${c}</td>`:''}</tr>`;
  let el=$('#printArea');if(!el){el=document.createElement('div');el.id='printArea';document.body.appendChild(el)}
  el.innerHTML=`<div class="ph"><img src="logo.webp" alt=""><div><h1>TONGIA SERVICES</h1><p>Báo cáo doanh thu · ${esc(P.lb)}</p><p>Lập lúc ${new Date().toLocaleString('vi-VN')} · Hotline 0333 253 342</p></div></div>
