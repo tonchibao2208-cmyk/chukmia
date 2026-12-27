@@ -2,6 +2,7 @@
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {});
+const API = 'https://script.google.com/macros/s/AKfycbzKoLhI0gffhjHVMRIYxhfWjAAKNUKe4lxh2FRXbJggER3MAv7l29sZ1MjGzTR4ACezXw/exec';
 const cuaSo = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
@@ -12,12 +13,18 @@ self.addEventListener('push', e => {
     await self.registration.showNotification(d.t || '🔔 TonGia có việc mới', {
       body: d.b || 'Bấm để mở app xem.', icon: 'icon-192.png', badge: 'badge.png', tag: (d.k || 'don') + (d.c || ''), renotify: true,
       requireInteraction: don, vibrate: don ? [500, 200, 500, 200, 500, 200, 900] : [200, 100, 200], timestamp: d.l || Date.now(),
-      data: d, actions: don && d.c ? [{ action: 'mo', title: 'Xem đơn' }] : []
+      data: d, actions: don && d.c ? (d.x ? [{ action: 'nhan', title: '✅ Nhận đơn' }] : []).concat([{ action: 'mo', title: 'Xem đơn' }]) : []
     });
   })());
 });
 self.addEventListener('notificationclick', e => {
   const d = e.notification.data || {}; e.notification.close();
+  if (e.action === 'nhan' && d.x) {
+    const bao = (title, body) => self.registration.showNotification(title, { body, icon: 'icon-192.png', badge: 'badge.png', tag: 'don' + d.c, data: { k: 'don', c: d.c } });
+    e.waitUntil(fetch(API, { method: 'POST', body: JSON.stringify({ type: 'nhan', tk: d.x }) }).then(r => r.json())
+      .then(() => bao('👍 Đã nhận đơn ' + d.c, d.b || ''), () => bao('Chưa nhận được, mạng lỗi', 'Bấm để mở app rồi nhận lại.')));
+    return;
+  }
   const h = d.k === 'don' && d.c ? '#don=' + encodeURIComponent(d.c) : d.k === 'chat' ? '#chat=' + encodeURIComponent(d.c || '') : '';
   e.waitUntil((async () => {
     const L = await cuaSo(), c = L.find(x => x.url.startsWith(self.registration.scope));
